@@ -115,10 +115,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
         const link = document.createElement('link'); link.id = 'studentDzAdsCss'; link.rel = 'stylesheet'; link.href = `${CONFIG.BASE_PATH}/assets/css/ads.css`; document.head.appendChild(link);
     }
     function loadAdSenseScript(client) {
-        if (document.querySelector('script[data-student-dz-adsense]')) return Promise.resolve();
+        const existing = document.getElementById('studentDzAdsenseScript');
+        if (existing) return Promise.resolve();
         return new Promise(resolve => {
             const script = document.createElement('script');
-            script.async = true; script.crossOrigin = 'anonymous'; script.dataset.studentDzAdsense = 'true';
+            script.id = 'studentDzAdsenseScript'; script.async = true; script.crossOrigin = 'anonymous';
             script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
             script.onload = resolve; script.onerror = resolve; document.head.appendChild(script);
         });
