@@ -29,7 +29,6 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add tools/*.html assets/js/config.js
-          git add -u assets/js/schema-tools.js
+          git add -A -- tools/ assets/js/
           git commit -m 'Finalize static WebApplication structured data [skip ci]'
           git push
