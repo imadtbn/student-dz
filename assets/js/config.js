@@ -120,6 +120,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
         return new Promise(resolve => {
             const script = document.createElement('script');
             script.id = 'studentDzAdsenseScript'; script.async = true; script.crossOrigin = 'anonymous';
+            // Keep Auto Ads anchor overlays at the bottom so they cannot cover the header.
+            script.dataset.overlays = 'bottom';
             script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
             script.onload = resolve; script.onerror = resolve; document.head.appendChild(script);
         });
