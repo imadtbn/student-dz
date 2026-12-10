@@ -12,6 +12,7 @@
     overflow: hidden;
     overflow: clip;
     isolation: isolate;
+    contain: layout paint;
 }
 
 .dz-ad-label {
@@ -40,11 +41,17 @@
     visibility: hidden;
 }
 
-/* AdSense injects nested elements at runtime; never let them widen the page. */
+/* Keep AdSense-generated frames and wrappers inside the viewport. */
 .dz-ad-container iframe,
 .dz-ad-container ins,
 .dz-ad-container > div,
-.dz-ad-container .adsbygoogle {
+.dz-ad-container .adsbygoogle,
+ins.adsbygoogle,
+.google-auto-placed,
+.google-auto-placed iframe,
+iframe[id^="aswift_"],
+iframe[id^="google_ads_iframe"] {
+    box-sizing: border-box;
     max-width: 100% !important;
     min-width: 0 !important;
 }
@@ -52,6 +59,32 @@
 .dz-ad-container iframe {
     display: block !important;
     margin-inline: auto !important;
+}
+
+/* Auto Ads may inject elements outside the manual ad container. */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+main,
+main > * {
+    min-width: 0;
+}
+
+.google-auto-placed {
+    width: 100% !important;
+    margin-inline: auto !important;
+    overflow: clip;
+}
+
+/* Prevent media and long content from expanding narrow screens. */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
 }
 
 /* Prevent the ad from inheriting restrictive widths from page cards/sections. */
@@ -80,8 +113,8 @@ main .dz-ad-container {
 
 @media (max-width: 480px) {
     .dz-ad-container {
-        width: calc(100vw - 24px);
-        max-width: calc(100vw - 24px);
+        width: 100%;
+        max-width: 100%;
         margin: 1.15rem auto;
         padding: 0.5rem 0;
     }
