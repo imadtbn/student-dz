@@ -129,7 +129,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
     function findPlacement(type) {
         const main = document.querySelector('main'); if (!main) return null;
         if (type === 'homepage') return main.querySelector('.hero') || main.firstElementChild;
-        if (type === 'tool') return main.querySelector('.tool-container,.tool-header,.tool-card,.page-intro') || main.firstElementChild;
+        if (type === 'tool') return main.querySelector('.tool-container,.planner-shell,.qibla-info-card:last-of-type,.tool-header,.tool-card,.page-intro') || main.firstElementChild;
         return main.querySelector('.page-intro,.section-title,.breadcrumb') || main.firstElementChild;
     }
     function createAd(type) {
@@ -154,6 +154,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
         });
     }
     function lazyActivateAd(wrapper, client) {
+        if (!wrapper) return;
         if (!('IntersectionObserver' in window)) { activateAd(wrapper, client); return; }
         const observer = new IntersectionObserver(entries => {
             if (!entries.some(entry => entry.isIntersecting)) return;

@@ -884,6 +884,7 @@
             function checkReminders() { const now = Date.now(); if (now - lastReminderCheck < 15000) return; lastReminderCheck = now; entries.forEach(e => { if (e.type === 'task' && e.done) return; const due = localDateTime(e).getTime() - Number(e.reminder) * 60000; if (Math.abs(due - now) <= 60000) notifyEntry(e) }); updateNextReminder(new Date()) } document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders() }); window.addEventListener('focus', checkReminders); resetForm(); updateNotificationStatus(); render(); checkReminders(); setInterval(checkReminders, 30000); setInterval(render, 60000); $('currentYear').textContent = new Date().getFullYear();
         })();
     </script>
+<script src="../assets/js/config.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,38 @@
+name: Ads quality
+
+on:
+  pull_request:
+    paths:
+      - "tools/**"
+      - "categories/tools.html"
+      - "data/settings.json"
+      - "assets/js/config.js"
+      - "assets/css/ads.css"
+      - "scripts/validate-ads.py"
+      - ".github/workflows/ads-quality.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - "categories/tools.html"
+      - "data/settings.json"
+      - "assets/js/config.js"
+      - "assets/css/ads.css"
+      - "scripts/validate-ads.py"
+      - ".github/workflows/ads-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-ads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate AdSense integration
+        run: python scripts/validate-ads.py

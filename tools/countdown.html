@@ -552,6 +552,7 @@
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal() }); document.getElementById('currentYear').textContent = new Date().getFullYear(); render(); timer = setInterval(tick, 1000); window.addEventListener('beforeunload', () => clearInterval(timer));
         });
     </script>
+<script src="../assets/js/config.js"></script>
 </body>
 
 </html>
