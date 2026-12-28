@@ -14,19 +14,17 @@ tool_pages = sorted((ROOT / "tools").glob("*.html"))
 if not tool_pages:
     errors.append("No tool HTML pages were found.")
 
+CONFIG_TAG = r'<script\b[^>]*src=["\'][^"\']*/assets/js/config\.js["\'][^>]*>'
+
 for page in tool_pages:
     html = page.read_text(encoding="utf-8")
-    config_tags = re.findall(
-        r'<script\\b[^>]*src=["\\'][^"\\']*/assets/js/config\\.js["\\'][^>]*>',
-        html,
-        flags=re.IGNORECASE,
-    )
+    config_tags = re.findall(CONFIG_TAG, html, flags=re.IGNORECASE)
     if len(config_tags) != 1:
         errors.append(f"{page.relative_to(ROOT)}: expected exactly one shared config.js include, found {len(config_tags)}.")
 
     manual_markers = (
         r"adsbygoogle",
-        r"pagead2\\.googlesyndication\\.com/pagead/js/adsbygoogle\\.js",
+        r"pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js",
         r"data-ad-slot",
         r"ads-container",
     )
@@ -38,12 +36,7 @@ for page in tool_pages:
 directory_page = ROOT / "categories" / "tools.html"
 if directory_page.exists():
     html = directory_page.read_text(encoding="utf-8")
-    count = len(re.findall(
-        r'<script\\b[^>]*src=["\\'][^"\\']*/assets/js/config\\.js["\\'][^>]*>',
-        html,
-        flags=re.IGNORECASE,
-    ))
-    if count != 1:
+    if len(re.findall(CONFIG_TAG, html, flags=re.IGNORECASE)) != 1:
         errors.append("categories/tools.html: expected exactly one shared config.js include.")
 
 try:
