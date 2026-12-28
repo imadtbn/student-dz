@@ -154,6 +154,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
         });
     }
     function lazyActivateAd(wrapper, client) {
+        if (!wrapper) return;
         if (!('IntersectionObserver' in window)) { activateAd(wrapper, client); return; }
         const observer = new IntersectionObserver(entries => {
             if (!entries.some(entry => entry.isIntersecting)) return;
