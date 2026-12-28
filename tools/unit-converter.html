@@ -283,6 +283,7 @@
         const category = document.getElementById('category'), from = document.getElementById('from'), to = document.getElementById('to'); function fill() { from.innerHTML = ''; to.innerHTML = ''; Object.entries(units[category.value]).forEach(([k, v]) => { from.add(new Option(v, k)); to.add(new Option(v, k)); }); to.selectedIndex = 1; } fill(); category.onchange = fill;
         document.getElementById('convertBtn').onclick = () => { const c = category.value, v = parseFloat(document.getElementById('value').value); if (Number.isNaN(v)) return; if (c === 'temperature') { let x = v; if (from.value === 'fahrenheit') x = (x - 32) * 5 / 9; if (from.value === 'kelvin') x = x - 273.15; if (to.value === 'fahrenheit') x = x * 9 / 5 + 32; if (to.value === 'kelvin') x = x + 273.15; document.getElementById('output').textContent = x.toLocaleString('ar-DZ', { maximumFractionDigits: 6 }); } else { const x = v * factors[c][from.value] / factors[c][to.value]; document.getElementById('output').textContent = x.toLocaleString('ar-DZ', { maximumFractionDigits: 6 }); } document.getElementById('result').style.display = 'block'; };
     </script>
+<script src="../assets/js/config.js"></script>
 </body>
 
 </html>
