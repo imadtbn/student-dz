@@ -6,17 +6,17 @@
       "homepage": {
         "id": "3143411927",
         "format": "auto",
-        "fullWidthResponsive": false
+        "fullWidthResponsive": true
       },
       "tool": {
         "id": "1760836049",
         "format": "auto",
-        "fullWidthResponsive": false
+        "fullWidthResponsive": true
       },
       "content": {
         "id": "7867079394",
         "format": "auto",
-        "fullWidthResponsive": false
+        "fullWidthResponsive": true
       }
     }
   }
