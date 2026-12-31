@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const normalize=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
   const escapeHtml=value=>String(value||'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   const labels={tool:'أداة',procedure:'إجراء',faq:'سؤال شائع',university:'جامعة',school:'كلية / مدرسة',residence:'إقامة',platform:'خدمة'};
-  const icons={'أداة':'fa-calculator','إجراء':'fa-list-check','سؤال شائع':'fa-circle-question','جامعة':'fa-building-columns','كلية / مدرسة':'fa-school','إقامة':'fa-building','خدمة':'fa-globe'};
+  const icons={'أداة':'▦','إجراء':'✓','سؤال شائع':'؟','جامعة':'▥','كلية / مدرسة':'▤','إقامة':'⌂','خدمة':'◎'};
   const requestedType=new URLSearchParams(location.search).get('type')||'all';
   const allowedTypes=['all','tool','university','school','residence','platform','procedure','faq'];
   let items=[],groups=[],activeType=allowedTypes.includes(requestedType)?requestedType:'all',page=1;
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const visible=ranked.slice((page-1)*pageSize,page*pageSize);
     count.textContent=total+' نتيجة';
     status.textContent=query.length<2?'اكتب كلمتين على الأقل لبدء البحث، أو اختر تصنيفاً لتصفح محتواه.':(total?'نتائج البحث عن: '+input.value:'لا توجد نتائج مطابقة');
-    results.innerHTML=visible.length?visible.map(({item})=>`<a class="search-page-result" href="${escapeHtml(CONFIG.getUrl(item.url))}"><span class="search-result-icon"><i class="fa-solid ${iconFor(item.displayType)}" aria-hidden="true"></i></span><span><strong>${escapeHtml(item.title)}</strong><small class="search-result-type">${escapeHtml(item.displayType)}</small><p>${escapeHtml(item.description||'')}</p></span></a>`).join(''):'<div class="search-page-empty"><strong>لم نعثر على نتائج مطابقة</strong>جرّب كلمة أقصر أو تصنيفاً مختلفاً، أو استخدم مرادفاً عربياً أو فرنسياً.</div>';
+    results.innerHTML=visible.length?visible.map(({item})=>`<a class="search-page-result" href="${escapeHtml(CONFIG.getUrl(item.url))}"><span class="search-result-icon" aria-hidden="true">${iconFor(item.displayType)}</span><span><strong>${escapeHtml(item.title)}</strong><small class="search-result-type">${escapeHtml(item.displayType)}</small><p>${escapeHtml(item.description||'')}</p></span></a>`).join(''):'<div class="search-page-empty"><strong>لم نعثر على نتائج مطابقة</strong>جرّب كلمة أقصر أو تصنيفاً مختلفاً، أو استخدم مرادفاً عربياً أو فرنسياً.</div>';
     pagination.innerHTML=pages>1?`<button type="button" data-page="${Math.max(1,page-1)}" ${page===1?'disabled':''}>السابق</button><span>صفحة ${page} من ${pages}</span><button type="button" data-page="${Math.min(pages,page+1)}" ${page===pages?'disabled':''}>التالي</button>`:'';
     filters.forEach(button=>{const active=button.dataset.pageFilter===activeType;button.setAttribute('aria-pressed',String(active));});
     const url=new URL(location.href);if(input.value.trim())url.searchParams.set('q',input.value.trim());else url.searchParams.delete('q');if(activeType!=='all')url.searchParams.set('type',activeType);else url.searchParams.delete('type');history.replaceState(null,'',url);
