@@ -95,6 +95,16 @@ check("pageSize=12" in page_js and "data-page" in page_js, "Search pagination mi
 check("history.replaceState" in page_js and "URLSearchParams" in page_js, "Search state is not reflected in URL")
 check("data-page-filter" in page_js, "Search category filters missing")
 
+# Lightweight performance budgets: keep the search path compact.
+catalogue_bytes = (ROOT / "data/search/search-index.json").stat().st_size
+synonym_bytes = (ROOT / "data/search/synonyms.json").stat().st_size
+live_search_bytes = (ROOT / "assets/js/search.js").stat().st_size
+search_page_bytes = (ROOT / "assets/js/search-page.js").stat().st_size
+check(catalogue_bytes <= 1024 * 1024, f"Search catalogue exceeds 1 MiB: {catalogue_bytes} bytes")
+check(synonym_bytes <= 32 * 1024, f"Synonym data exceeds 32 KiB: {synonym_bytes} bytes")
+check(live_search_bytes <= 48 * 1024, f"Live search JS exceeds 48 KiB: {live_search_bytes} bytes")
+check(search_page_bytes <= 24 * 1024, f"Search page JS exceeds 24 KiB: {search_page_bytes} bytes")
+
 # Search page, RTL, accessibility and local references.
 search_html, search_markup = parse_markup("search.html")
 check('dir="rtl"' in search_html and 'lang="ar"' in search_html, "Search page is not Arabic RTL")
