@@ -114,3 +114,15 @@
 [data-theme="dark"] .site-footer .footer-bottom {
     color: var(--text-muted);
 }
+
+
+/* Reserve the empty-results area before the search index finishes loading. */
+.search-page-results {
+    min-height: 150px;
+}
+.search-page-empty {
+    color: #657476;
+}
+[data-theme="dark"] .search-page-empty {
+    color: var(--text-muted);
+}
