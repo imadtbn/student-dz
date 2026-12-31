@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const pagination=document.getElementById('searchPagePagination');
   if(!input||!results)return;
 
-  const normalize=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
+  const normalize=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
   const escapeHtml=value=>String(value||'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   const labels={tool:'أداة',procedure:'إجراء',faq:'سؤال شائع',university:'جامعة',school:'كلية / مدرسة',residence:'إقامة',platform:'خدمة'};
   const icons={'أداة':'fa-calculator','إجراء':'fa-list-check','سؤال شائع':'fa-circle-question','جامعة':'fa-building-columns','كلية / مدرسة':'fa-school','إقامة':'fa-building','خدمة':'fa-globe'};
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
   const iconFor=type=>icons[type]||'fa-magnifying-glass';
   const render=()=>{
-    const query=normalize(input.value),terms=query.split(/\\s+/).filter(Boolean),expanded=new Set(terms);
+    const query=normalize(input.value),terms=query.split(/\s+/).filter(Boolean),expanded=new Set(terms);
     groups.forEach(group=>{const aliases=group.map(normalize);if(aliases.some(alias=>terms.some(term=>alias.includes(term)||term.includes(alias))))aliases.forEach(alias=>expanded.add(alias));});
     let pool=activeType==='all'?items:items.filter(item=>item.type===activeType);
     let ranked=query.length<2?pool.map(item=>({item,score:0,matched:0})):pool.map(item=>({item,...scoreItem(item,terms,expanded,query)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.matched-a.matched||a.item.title.localeCompare(b.item.title,'ar'));
