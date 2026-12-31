@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    [
+      "منحة",
+      "bourse",
+      "scholarship"
+    ],
+    [
+      "إقامة",
+      "سكن جامعي",
+      "إيواء",
+      "résidence universitaire"
+    ],
+    [
+      "تسجيل",
+      "inscription",
+      "registration"
+    ],
+    [
+      "معدل",
+      "moyenne",
+      "average"
+    ],
+    [
+      "جامعة",
+      "université",
+      "university"
+    ],
+    [
+      "مدرسة عليا",
+      "école supérieure",
+      "معهد"
+    ],
+    [
+      "جدول الدراسة",
+      "جدول المراجعة",
+      "emploi du temps"
+    ],
+    [
+      "امتحان",
+      "اختبار",
+      "examen"
+    ],
+    [
+      "سيرة ذاتية",
+      "cv",
+      "curriculum vitae"
+    ],
+    [
+      "ضغط الصور",
+      "تصغير الصور"
+    ],
+    [
+      "حاسبة",
+      "آلة حاسبة",
+      "calculatrice"
+    ],
+    [
+      "مراجع",
+      "bibliographie"
+    ],
+    [
+      "خطة البحث",
+      "plan de recherche"
+    ],
+    [
+      "رمز qr",
+      "qr code"
+    ],
+    [
+      "نقل جامعي",
+      "transport universitaire"
+    ]
+  ]
+}
