@@ -89,6 +89,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
 
 /* Global feedback. */
 (function loadGlobalFeedback() {
+    if (window.location.pathname.endsWith('/search.html')) return;
     function load() {
         if (window.__studentDzFeedbackLoader) return;
         window.__studentDzFeedbackLoader = true;
@@ -178,6 +179,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
 
 /* Shared page-sharing controls: available even on pages without the navigation bundle. */
 (function loadStudentShareTools() {
+    if (window.location.pathname.endsWith('/search.html')) return;
     const base = window.CONFIG?.BASE_PATH || '/student-dz';
     if (!document.getElementById('studentDzShareToolsCss')) {
         const link = document.createElement('link');
