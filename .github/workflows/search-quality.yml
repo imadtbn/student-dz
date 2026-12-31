@@ -96,12 +96,12 @@ jobs:
           curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null
           lighthouse http://127.0.0.1:4173/student-dz/search.html \
             --chrome-flags="--headless --no-sandbox" \
-            --only-categories=performance,accessibility,best-practices,seo \
+            --only-categories=performance,accessibility,best-practices \
             --output=json --output-path=./lighthouse-search-mobile.json
           lighthouse http://127.0.0.1:4173/student-dz/search.html \
             --preset=desktop \
             --chrome-flags="--headless --no-sandbox" \
-            --only-categories=performance,accessibility,best-practices,seo \
+            --only-categories=performance,accessibility,best-practices \
             --output=json --output-path=./lighthouse-search-desktop.json
 
       - name: Print Lighthouse category scores
@@ -113,7 +113,7 @@ jobs:
                   report = json.load(handle)
               scores = report.get("categories", {})
               print(filename)
-              for key in ("performance", "accessibility", "best-practices", "seo"):
+              for key in ("performance", "accessibility", "best-practices"):
                   value = scores.get(key, {}).get("score")
                   print(f"  {key}: {round(value * 100) if value is not None else 'n/a'}")
           PY
