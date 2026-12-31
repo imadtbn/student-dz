@@ -108,6 +108,7 @@ check(search_page_bytes <= 24 * 1024, f"Search page JS exceeds 24 KiB: {search_p
 # Search page, RTL, accessibility and local references.
 search_html, search_markup = parse_markup("search.html")
 check('dir="rtl"' in search_html and 'lang="ar"' in search_html, "Search page is not Arabic RTL")
+check('class="search-page-body"' in search_html, "Search page mobile theme scope is missing")
 check('name="viewport"' in search_html, "Search page viewport metadata missing")
 check("font-awesome" not in search_html.lower(), "Search page still loads the unused Font Awesome stylesheet")
 check('assets/js/config.js" defer' in search_html, "Search page config script is render-blocking")
