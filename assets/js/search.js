@@ -114,11 +114,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const getIcon=type=>({'جامعة':'fa-building-columns','كلية / مدرسة':'fa-school','إقامة':'fa-building','خدمة':'fa-globe','أداة':'fa-calculator'}[type]||'fa-magnifying-glass');
     const escapeHtml=value=>String(value||'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
     let activeIndex=-1;
+    let activeFilter='all';
+    const filterType={tool:'أداة',university:'جامعة',school:'كلية / مدرسة',residence:'إقامة',platform:'خدمة',procedure:'إجراء',faq:'سؤال شائع'};
     const hideResults=()=>{searchResults.style.display='none';searchInput.setAttribute('aria-expanded','false');searchInput.removeAttribute('aria-activedescendant');activeIndex=-1;};
     const updateActive=()=>{const options=[...searchResults.querySelectorAll('[role="option"]')];options.forEach((option,i)=>option.setAttribute('aria-selected',String(i===activeIndex)));if(activeIndex>=0&&options[activeIndex]){options[activeIndex].scrollIntoView({block:'nearest'});searchInput.setAttribute('aria-activedescendant',options[activeIndex].id);}else searchInput.removeAttribute('aria-activedescendant');};
     const renderResults=query=>{
         const normalizedQuery=normalize(query);
-        if(normalizedQuery.length<2){searchResults.style.display='none';searchResults.innerHTML='';hideResults();return;}
+        if(normalizedQuery.length<2){
+            searchResults.style.display='none';searchResults.innerHTML='';hideResults();return;
+        }
         const terms=normalizedQuery.split(/\\s+/).filter(Boolean);
         const expandedTerms=new Set(terms);
         synonymGroups.forEach(group=>{
@@ -126,7 +130,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             if(aliases.some(alias=>terms.some(term=>alias===term||alias.includes(term)||term.includes(alias))))aliases.forEach(alias=>expandedTerms.add(alias));
         });
         const intent=Object.entries(intentTerms).find(([type,aliases])=>aliases.some(alias=>normalizedQuery.includes(normalize(alias))))?.[0]||null;
-        const matches=uniqueIndex.map(item=>{
+        const filtered=activeFilter==='all'?uniqueIndex:uniqueIndex.filter(item=>item.type===filterType[activeFilter]);
+        const matches=filtered.map(item=>{
             const result=scoreItem(item,terms,expandedTerms,normalizedQuery,intent);
             return{item,score:result.score,matched:result.matched};
         }).filter(result=>result.score>0)
@@ -134,18 +139,27 @@ document.addEventListener('DOMContentLoaded', async () => {
           .slice(0,8);
         activeIndex=-1;searchResults.style.display='block';searchInput.setAttribute('aria-expanded','true');
         if(!matches.length){
-            const suggestions=uniqueIndex.map(item=>{
-                const candidate=normalize(item.name);
-                const first=terms[0]||'';
-                const distance=first.length>=4?levenshtein(first,candidate.split(/\\s+/).find(token=>token.startsWith(first[0]))||candidate):99;
-                return{item,distance};
-            }).filter(x=>x.distance<=2).sort((a,b)=>a.distance-b.distance).slice(0,3);
-            searchResults.innerHTML='<div class="search-result-empty" role="status">لا توجد نتائج مطابقة'+(suggestions.length?'، ربما تقصد: '+suggestions.map(x=>escapeHtml(x.item.name)).join('، '):'')+'</div>';
+            searchResults.innerHTML='<div class="search-result-empty" role="status">لا توجد نتائج في هذا التصنيف. جرّب تصنيفاً آخر أو غيّر عبارة البحث.</div>';
             return;
         }
-        searchResults.innerHTML=matches.map(({item},i)=>`<a id="search-option-${i}" class="search-result-item" role="option" aria-selected="false" href="${escapeHtml(CONFIG.getUrl(item.url))}"><span class="search-result-icon"><i class="fa-solid ${getIcon(item.type)}" aria-hidden="true"></i></span><span class="search-result-content"><strong>${escapeHtml(item.name)}</strong><small><span class="search-result-type">${escapeHtml(item.type)}</span>${item.description?' · '+escapeHtml(item.description).slice(0,110):''}</small></span><i class="fa-solid fa-arrow-left search-result-arrow" aria-hidden="true"></i></a>`).join('');
+        const queryParam=encodeURIComponent(query.trim());
+        searchResults.innerHTML=matches.map(({item},i)=>`<a id="search-option-${i}" class="search-result-item" role="option" aria-selected="false" href="${escapeHtml(CONFIG.getUrl(item.url))}"><span class="search-result-icon"><i class="fa-solid ${getIcon(item.type)}" aria-hidden="true"></i></span><span class="search-result-content"><strong>${escapeHtml(item.name)}</strong><small><span class="search-result-type">${escapeHtml(item.type)}</span>${item.description?' · '+escapeHtml(item.description).slice(0,110):''}</small></span><i class="fa-solid fa-arrow-left search-result-arrow" aria-hidden="true"></i></a>`).join('')+`<div class="search-results-footer"><span>${matches.length} نتائج معروضة</span><a href="${CONFIG.getUrl('search.html')}?q=${queryParam}&type=${activeFilter}">عرض كل النتائج <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></div>`;
     };
     searchInput.addEventListener('input',event=>renderResults(event.target.value));
+    document.addEventListener('click',event=>{
+        const filter=event.target.closest('[data-search-filter]');
+        if(filter){
+            activeFilter=filter.dataset.searchFilter||'all';
+            document.querySelectorAll('[data-search-filter]').forEach(button=>{
+                const selected=button===filter;
+                button.classList.toggle('is-active',selected);
+                button.setAttribute('aria-pressed',String(selected));
+            });
+            renderResults(searchInput.value);
+        }
+        const popular=event.target.closest('[data-search-query]');
+        if(popular){searchInput.value=popular.dataset.searchQuery||'';searchInput.focus();renderResults(searchInput.value);}
+    });
     searchInput.addEventListener('keydown',event=>{const options=searchResults.querySelectorAll('[role="option"]');if(event.key==='Escape'){hideResults();return;}if(searchResults.style.display==='none'||!options.length)return;if(event.key==='ArrowDown'){event.preventDefault();activeIndex=(activeIndex+1)%options.length;updateActive();}else if(event.key==='ArrowUp'){event.preventDefault();activeIndex=(activeIndex-1+options.length)%options.length;updateActive();}else if(event.key==='Enter'&&activeIndex>=0){event.preventDefault();options[activeIndex].click();}});
     document.addEventListener('click',event=>{if(!event.target.closest('.search-box'))hideResults();});
 });
