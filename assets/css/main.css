@@ -126,3 +126,25 @@
 [data-theme="dark"] .search-page-empty {
     color: var(--text-muted);
 }
+
+
+/* Keep the theme switch available beside the mobile menu on the search page. */
+@media (max-width: 768px) {
+    .search-page-body .site-header .icon-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 12px;
+        right: 64px;
+        z-index: 2002;
+        width: 46px;
+        height: 46px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--bg-card);
+        color: var(--text-main);
+        box-shadow: var(--shadow-md);
+        pointer-events: auto;
+    }
+}
