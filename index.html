@@ -63,7 +63,7 @@
         "@type": "SearchAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://imadtbn.github.io/student-dz/?q={search_term_string}"
+          "urlTemplate": "https://imadtbn.github.io/student-dz/search.html?q={search_term_string}"
         },
         "query-input": "required name=search_term_string"
       }
@@ -212,6 +212,23 @@
                         aria-autocomplete="list" placeholder="🔎 ابحث عن جامعة، كلية، إقامة، خدمة، أداة أو تخصص">
                     <div id="searchResults" class="search-results-container" role="listbox" aria-label="نتائج البحث"
                         style="display:none"></div>
+                </div>
+                <div class="search-quick-filters" aria-label="تصفية البحث حسب التصنيف">
+                    <span class="search-filter-label">تصفح حسب:</span>
+                    <button type="button" class="search-filter-chip is-active" data-search-filter="all" aria-pressed="true">الكل</button>
+                    <button type="button" class="search-filter-chip" data-search-filter="tool" aria-pressed="false">الأدوات</button>
+                    <button type="button" class="search-filter-chip" data-search-filter="university" aria-pressed="false">الجامعات</button>
+                    <button type="button" class="search-filter-chip" data-search-filter="school" aria-pressed="false">المدارس والمعاهد</button>
+                    <button type="button" class="search-filter-chip" data-search-filter="residence" aria-pressed="false">الإقامات</button>
+                    <button type="button" class="search-filter-chip" data-search-filter="platform" aria-pressed="false">المنصات</button>
+                    <button type="button" class="search-filter-chip" data-search-filter="procedure" aria-pressed="false">الأدلة والإجراءات</button>
+                </div>
+                <div class="search-popular" aria-label="عمليات بحث شائعة">
+                    <span>الأكثر بحثاً:</span>
+                    <button type="button" data-search-query="المنحة الجامعية">المنحة الجامعية</button>
+                    <button type="button" data-search-query="حاسبة المعدل">حاسبة المعدل</button>
+                    <button type="button" data-search-query="الإقامات الجامعية">الإقامات الجامعية</button>
+                    <button type="button" data-search-query="التسجيل الجامعي">التسجيل الجامعي</button>
                 </div>
             </div>
         </section>
