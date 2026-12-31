@@ -129,6 +129,9 @@ theme_js = read("assets/js/theme.js")
 check('[data-theme="dark"]' in main_css, "Dark theme variables missing")
 check("setAttribute('data-theme', theme)" in theme_js, "Theme controller does not apply theme")
 check("localStorage.setItem('theme'" in theme_js, "Theme preference persistence missing")
+config_source = read("assets/js/config.js")
+check(config_source.count("window.location.pathname.endsWith('/search.html')") >= 3,
+      "Search page is not excluded from ads, feedback and share bundles")
 check("'/search.html'" in read("assets/js/config.js"), "Internal noindex search page is not excluded from AdSense")
 check("#657476" in main_css, "Search-page muted text contrast override is missing")
 check(re.search(r"@media\s*\(\s*max-width\s*:\s*768px\s*\)", main_css + responsive_css) is not None,
