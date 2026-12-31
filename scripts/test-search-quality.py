@@ -134,6 +134,9 @@ check(config_source.count("window.location.pathname.endsWith('/search.html')") >
       "Search page is not excluded from ads, feedback and share bundles")
 check("'/search.html'" in read("assets/js/config.js"), "Internal noindex search page is not excluded from AdSense")
 check("#657476" in main_css, "Search-page muted text contrast override is missing")
+check(".search-page-results" in main_css and "min-height: 150px" in main_css,
+      "Search results area does not reserve space before data loads")
+check(".search-page-empty" in main_css, "Empty search state contrast styling is missing")
 check(re.search(r"@media\s*\(\s*max-width\s*:\s*768px\s*\)", main_css + responsive_css) is not None,
       "Mobile breakpoint rules missing")
 check(re.search(r"\.search-page-results\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)", main_css) is not None,
