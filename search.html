@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>البحث في Student DZ | مساعد الطالب الجزائري</title>
+  <meta name="description" content="ابحث في دليل الجامعات والمدارس والإقامات الجامعية والأدوات والمنصات والإجراءات والأدلة الموجهة للطالب الجزائري.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#007A5E">
+  <link rel="canonical" href="https://imadtbn.github.io/student-dz/search.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_DZ">
+  <meta property="og:site_name" content="Student DZ | مساعد الطالب الجزائري">
+  <meta property="og:title" content="البحث في Student DZ | مساعد الطالب الجزائري">
+  <meta property="og:description" content="محرك بحث موحد للوصول إلى الجامعات والإقامات والأدوات والمنصات والأدلة الجامعية.">
+  <meta property="og:url" content="https://imadtbn.github.io/student-dz/search.html">
+  <link rel="icon" type="image/png" href="assets/images/pwa-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <script src="assets/js/config.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="logo"><img src="assets/images/icon.png" alt="Student DZ" width="32" height="32" style="border-radius:8px"> Student DZ</a>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html" class="nav-link">الرئيسية</a>
+      <a href="universities/index.html" class="nav-link">جامعات</a>
+      <a href="ecoles/index.html" class="nav-link">مدارس ومعاهد</a>
+      <a href="residences/index.html" class="nav-link">إقامات</a>
+      <a href="transport/index.html" class="nav-link">نقل</a>
+      <a href="categories/tools.html" class="nav-link">أدوات</a>
+      <a href="platforms/index.html" class="nav-link">منصات</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="تبديل الوضع"><i class="fa-solid fa-moon"></i></button>
+      <button class="hamburger" id="menuToggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mainNav">☰</button>
+    </div>
+  </div>
+</header>
+<main class="search-page">
+  <div class="container">
+    <header class="search-page-header">
+      <h1><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> البحث في Student DZ</h1>
+      <p>ابحث في الجامعات والمدارس والإقامات والأدوات والمنصات والأدلة الجامعية.</p>
+    </header>
+    <form class="search-page-form" role="search" onsubmit="return false">
+      <label class="sr-only" for="searchPageInput">عبارة البحث</label>
+      <input id="searchPageInput" type="search" autocomplete="off" placeholder="اكتب اسم الجامعة أو الأداة أو الخدمة..." aria-label="البحث في Student DZ">
+    </form>
+    <div class="search-page-filters" role="group" aria-label="تصفية النتائج حسب التصنيف">
+      <button type="button" data-page-filter="all" aria-pressed="true">الكل</button>
+      <button type="button" data-page-filter="tool" aria-pressed="false">الأدوات</button>
+      <button type="button" data-page-filter="university" aria-pressed="false">الجامعات</button>
+      <button type="button" data-page-filter="school" aria-pressed="false">المدارس والمعاهد</button>
+      <button type="button" data-page-filter="residence" aria-pressed="false">الإقامات</button>
+      <button type="button" data-page-filter="platform" aria-pressed="false">المنصات</button>
+      <button type="button" data-page-filter="procedure" aria-pressed="false">الإجراءات</button>
+      <button type="button" data-page-filter="faq" aria-pressed="false">الأسئلة الشائعة</button>
+    </div>
+    <div class="search-page-meta"><span id="searchPageStatus" role="status" aria-live="polite">جاري تحميل فهرس البحث...</span><strong id="searchPageCount">0 نتيجة</strong></div>
+    <div id="searchPageResults" class="search-page-results" aria-live="polite"></div>
+    <nav id="searchPagePagination" class="search-page-pagination" aria-label="صفحات نتائج البحث"></nav>
+    <a class="search-page-home" href="index.html"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> العودة إلى الصفحة الرئيسية</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">&copy; <span id="currentYear"></span> Student DZ. جميع الحقوق محفوظة.</div>
+  </div>
+</footer>
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/navigation.js"></script>
+<script src="assets/js/search-page.js"></script>
+<script>document.getElementById('currentYear').textContent=new Date().getFullYear();</script>
+</body>
+</html>
