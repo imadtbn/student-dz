@@ -101,3 +101,16 @@
 
 .search-results-footer{color:var(--primary-color);font-weight:800;text-decoration:none;justify-content:center}
 .search-results-footer:hover,.search-results-footer:focus-visible{text-decoration:underline;color:var(--primary-dark)}
+
+
+/* Improve muted-text contrast on the dedicated search page. */
+.search-page-header p,
+.search-page-meta,
+.site-footer .footer-bottom {
+    color: #657476;
+}
+[data-theme="dark"] .search-page-header p,
+[data-theme="dark"] .search-page-meta,
+[data-theme="dark"] .site-footer .footer-bottom {
+    color: var(--text-muted);
+}
