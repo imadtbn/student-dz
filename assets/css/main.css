@@ -98,3 +98,6 @@
 .search-page-pagination button:disabled{opacity:.45;cursor:not-allowed}
 .search-page-pagination span{color:var(--text-muted);font-size:.9rem}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.search-results-footer{color:var(--primary-color);font-weight:800;text-decoration:none;justify-content:center}
+.search-results-footer:hover,.search-results-footer:focus-visible{text-decoration:underline;color:var(--primary-dark)}
