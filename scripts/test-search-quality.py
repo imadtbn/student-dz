@@ -109,6 +109,9 @@ check(search_page_bytes <= 24 * 1024, f"Search page JS exceeds 24 KiB: {search_p
 search_html, search_markup = parse_markup("search.html")
 check('dir="rtl"' in search_html and 'lang="ar"' in search_html, "Search page is not Arabic RTL")
 check('name="viewport"' in search_html, "Search page viewport metadata missing")
+check("font-awesome" not in search_html.lower(), "Search page still loads the unused Font Awesome stylesheet")
+check('assets/js/config.js" defer' in search_html, "Search page config script is render-blocking")
+check("fa-solid" not in page_js, "Search page results still depend on the icon font")
 check('id="searchPageInput"' in search_html and 'id="searchPageResults"' in search_html, "Search controls missing")
 check('aria-live="polite"' in search_html and 'role="status"' in search_html, "Accessible search status missing")
 for asset in ("assets/js/search-page.js", "assets/js/theme.js", "assets/js/navigation.js", "assets/js/pwa.js"):
