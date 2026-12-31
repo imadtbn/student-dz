@@ -55,7 +55,62 @@ document.addEventListener('DOMContentLoaded', async () => {
         addItems(ecoles,'كلية / مدرسة',e=>({name:e.name,description:[e.wilaya,...(e.specialties||[]),...(e.services||[])].filter(Boolean).join(' • '),url:e.officialUrl||'ecoles/index.html'}));
         addItems(platforms?.platforms,'خدمة',p=>({name:p.name,description:p.description,url:p.officialUrl||'platforms/index.html'}));
     }catch(error){console.warn('Unified search data loading failed:',error);}
-    const uniqueIndex=Array.from(new Map(index.map(item=>[`${item.type}|${item.name}|${item.url}`,item])).values());
+    // Deduplicate by canonical destination and normalized title, keeping the richest record.
+    const uniqueIndex=Array.from(new Map(index.map(item=>[normalize(item.url)+'|'+normalize(item.name),item])).values());
+    const levenshtein=(a,b)=>{
+        if(a===b)return 0;
+        if(!a.length)return b.length;
+        if(!b.length)return a.length;
+        let previous=Array.from({length:b.length+1},(_,i)=>i);
+        for(let i=1;i<=a.length;i++){
+            const current=[i];
+            for(let j=1;j<=b.length;j++)current[j]=Math.min(current[j-1]+1,previous[j]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));
+            previous=current;
+        }
+        return previous[b.length];
+    };
+    const fuzzyTokenMatch=(term,token)=>{
+        if(term.length<4||token.length<4)return false;
+        const limit=term.length>=8?2:1;
+        return levenshtein(term,token)<=limit;
+    };
+    const intentTerms={
+        'أداة':['حاسبة','اداة','مولد','مؤقت','محول','بوصلة','عداد','calculator','tool','generator'],
+        'جامعة':['جامعة','جامعه','universite','university'],
+        'كلية / مدرسة':['مدرسة','معهد','كلية','ecole','school','institute'],
+        'إقامة':['إقامة','سكن','إيواء','residence','logement'],
+        'خدمة':['منصة','خدمة','platform','service'],
+        'إجراء':['خطوات','إجراء','طريقة','كيفية','procedure','demarche'],
+        'سؤال شائع':['كيف','ما هي','هل','سؤال','faq']
+    };
+    const fieldWeights={name:100,title:100,keywords:60,synonym:45,type:35,description:20};
+    const scoreItem=(item,terms,expandedTerms,query,intent)=>{
+        const name=normalize(item.name||item.title);
+        const description=normalize(item.description);
+        const keywords=normalize((item.keywords||[]).join(' '));
+        const type=normalize(item.type);
+        const fields={name,keywords,description,type};
+        let score=0,matched=0;
+        terms.forEach(term=>{
+            let best=0;
+            if(name===term||name.includes(term))best=fieldWeights.name;
+            else if(keywords.split(/\\s+/).some(token=>token===term||token.includes(term)))best=fieldWeights.keywords;
+            else if(description.includes(term))best=fieldWeights.description;
+            else if(type.includes(term))best=fieldWeights.type;
+            else if([...expandedTerms].some(alias=>alias!==term&&alias.length>1&&(name.includes(alias)||keywords.includes(alias)||description.includes(alias))))best=fieldWeights.synonym;
+            else{
+                const tokens=[...name.split(/\\s+/),...keywords.split(/\\s+/)];
+                if(tokens.some(token=>fuzzyTokenMatch(term,token)))best=fieldWeights.name*0.55;
+            }
+            if(best){score+=best;matched++;}
+        });
+        if(name===query)score+=35;
+        else if(name.includes(query))score+=20;
+        if(intent&&normalize(item.type)===normalize(intent))score+=fieldWeights.type;
+        // Reward coverage of the query without allowing long descriptions to dominate.
+        score+=terms.length?Math.round((matched/terms.length)*15):0;
+        return {score,matched};
+    };
     const getIcon=type=>({'جامعة':'fa-building-columns','كلية / مدرسة':'fa-school','إقامة':'fa-building','خدمة':'fa-globe','أداة':'fa-calculator'}[type]||'fa-magnifying-glass');
     const escapeHtml=value=>String(value||'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
     let activeIndex=-1;
@@ -64,20 +119,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     const renderResults=query=>{
         const normalizedQuery=normalize(query);
         if(normalizedQuery.length<2){searchResults.style.display='none';searchResults.innerHTML='';hideResults();return;}
-        const terms=normalizedQuery.split(/\s+/).filter(Boolean);
+        const terms=normalizedQuery.split(/\\s+/).filter(Boolean);
         const expandedTerms=new Set(terms);
         synonymGroups.forEach(group=>{
-            const aliases=group.map(normalize);
-            if(aliases.some(alias=>terms.some(term=>alias.includes(term)||term.includes(alias))))aliases.forEach(alias=>expandedTerms.add(alias));
+            const aliases=group.map(normalize).filter(Boolean);
+            if(aliases.some(alias=>terms.some(term=>alias===term||alias.includes(term)||term.includes(alias))))aliases.forEach(alias=>expandedTerms.add(alias));
         });
+        const intent=Object.entries(intentTerms).find(([type,aliases])=>aliases.some(alias=>normalizedQuery.includes(normalize(alias))))?.[0]||null;
         const matches=uniqueIndex.map(item=>{
-            const haystack=normalize(`${item.name} ${item.description} ${(item.keywords||[]).join(' ')}`);
-            const matchedTerms=[...expandedTerms].filter(term=>term.length>1&&haystack.includes(term)).length;
-            const nameMatch=normalize(item.name).includes(normalizedQuery);
-            return{item,score:matchedTerms*10+(nameMatch?20:0)};
-        }).filter(result=>result.score>0).sort((a,b)=>b.score-a.score||a.item.name.localeCompare(b.item.name,'ar')).slice(0,8);
+            const result=scoreItem(item,terms,expandedTerms,normalizedQuery,intent);
+            return{item,score:result.score,matched:result.matched};
+        }).filter(result=>result.score>0)
+          .sort((a,b)=>b.score-a.score||b.matched-a.matched||a.item.name.localeCompare(b.item.name,'ar'))
+          .slice(0,8);
         activeIndex=-1;searchResults.style.display='block';searchInput.setAttribute('aria-expanded','true');
-        if(!matches.length){searchResults.innerHTML='<div class="search-result-empty" role="status"><i class="fa-solid fa-magnifying-glass"></i> لا توجد نتائج مطابقة</div>';return;}
+        if(!matches.length){
+            const suggestions=uniqueIndex.map(item=>{
+                const candidate=normalize(item.name);
+                const first=terms[0]||'';
+                const distance=first.length>=4?levenshtein(first,candidate.split(/\\s+/).find(token=>token.startsWith(first[0]))||candidate):99;
+                return{item,distance};
+            }).filter(x=>x.distance<=2).sort((a,b)=>a.distance-b.distance).slice(0,3);
+            searchResults.innerHTML='<div class="search-result-empty" role="status">لا توجد نتائج مطابقة'+(suggestions.length?'، ربما تقصد: '+suggestions.map(x=>escapeHtml(x.item.name)).join('، '):'')+'</div>';
+            return;
+        }
         searchResults.innerHTML=matches.map(({item},i)=>`<a id="search-option-${i}" class="search-result-item" role="option" aria-selected="false" href="${escapeHtml(CONFIG.getUrl(item.url))}"><span class="search-result-icon"><i class="fa-solid ${getIcon(item.type)}" aria-hidden="true"></i></span><span class="search-result-content"><strong>${escapeHtml(item.name)}</strong><small><span class="search-result-type">${escapeHtml(item.type)}</span>${item.description?' · '+escapeHtml(item.description).slice(0,110):''}</small></span><i class="fa-solid fa-arrow-left search-result-arrow" aria-hidden="true"></i></a>`).join('');
     };
     searchInput.addEventListener('input',event=>renderResults(event.target.value));
