@@ -94,12 +94,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         terms.forEach(term=>{
             let best=0;
             if(name===term||name.includes(term))best=fieldWeights.name;
-            else if(keywords.split(/\\s+/).some(token=>token===term||token.includes(term)))best=fieldWeights.keywords;
+            else if(keywords.split(/\s+/).some(token=>token===term||token.includes(term)))best=fieldWeights.keywords;
             else if(description.includes(term))best=fieldWeights.description;
             else if(type.includes(term))best=fieldWeights.type;
             else if([...expandedTerms].some(alias=>alias!==term&&alias.length>1&&(name.includes(alias)||keywords.includes(alias)||description.includes(alias))))best=fieldWeights.synonym;
             else{
-                const tokens=[...name.split(/\\s+/),...keywords.split(/\\s+/)];
+                const tokens=[...name.split(/\s+/),...keywords.split(/\s+/)];
                 if(tokens.some(token=>fuzzyTokenMatch(term,token)))best=fieldWeights.name*0.55;
             }
             if(best){score+=best;matched++;}
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if(normalizedQuery.length<2){
             searchResults.style.display='none';searchResults.innerHTML='';hideResults();return;
         }
-        const terms=normalizedQuery.split(/\\s+/).filter(Boolean);
+        const terms=normalizedQuery.split(/\s+/).filter(Boolean);
         const expandedTerms=new Set(terms);
         synonymGroups.forEach(group=>{
             const aliases=group.map(normalize).filter(Boolean);
