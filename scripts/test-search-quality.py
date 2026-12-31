@@ -111,6 +111,7 @@ check('dir="rtl"' in search_html and 'lang="ar"' in search_html, "Search page is
 check('class="search-page-body"' in search_html, "Search page mobile theme scope is missing")
 check('name="viewport"' in search_html, "Search page viewport metadata missing")
 check("font-awesome" not in search_html.lower(), "Search page still loads the unused Font Awesome stylesheet")
+check("display=optional" in search_html, "Search page font loading may cause late font layout shifts")
 check('assets/js/config.js" defer' in search_html, "Search page config script is render-blocking")
 check("fa-solid" not in page_js, "Search page results still depend on the icon font")
 check('id="searchPageInput"' in search_html and 'id="searchPageResults"' in search_html, "Search controls missing")
