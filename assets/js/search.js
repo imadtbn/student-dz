@@ -22,8 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ['محول الوحدات','تحويل الطول والوزن والحجم والحرارة والزمن','tools/unit-converter.html','أداة'],
         ['مولد جدول الدراسة','أنشئ جدولك الأسبوعي ونظم حصصك','tools/study-schedule.html','أداة'],
         ['حساب الأيام بين تاريخين','احسب المدة بالأيام والأسابيع','tools/date-difference.html','أداة'],
-        ['حاسبة الترتيب والنقاط','احسب مجموع النقاط والمتوسط الموزون','tools/points-ranking.html','أداة']
-    ].map(([name,description,url,type])=>({name,description,url,type}));
+        ['حاسبة الترتيب والنقاط','احسب مجموع النقاط والمتوسط الموزون','tools/points-ranking.html','أداة'],
         ['البطاقات التعليمية والاختبارات','أنشئ بطاقات مراجعة واختبر معلوماتك','tools/flashcards.html','أداة'],
         ['مخطط الامتحانات والمهام الجامعية','نظم الامتحانات والفروض والبحوث ومواعيد التسجيل','tools/exam-planner.html','أداة'],
         ['بوصلة القبلة','حدد اتجاه القبلة والشمال من موقعك أو مدينتك','tools/qibla-compass.html','أداة'],
@@ -31,7 +30,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         ['مولد خطة البحث','أنشئ هيكل خطة البحث ومذكرة التخرج','tools/research-plan.html','أداة'],
         ['مولد مراجع APA','أنشئ مراجعك وفق أسلوب APA 7','tools/apa-generator.html','أداة'],
         ['الرزنامة الهجرية والميلادية','حوّل بين التاريخين الهجري والميلادي','tools/hijri-calendar.html','أداة'],
-        ['عداد المواعيد الدراسية','أنشئ عداداً تنازلياً للامتحانات والتسجيلات','tools/countdown.html','أداة'],
+        ['عداد المواعيد الدراسية','أنشئ عداداً تنازلياً للامتحانات والتسجيلات','tools/countdown.html','أداة']
+    ].map(([name,description,url,type])=>({name,description,url,type}));
     let index=[...tools];
     let unifiedIndexLoaded=false;
     let synonymGroups=[];
