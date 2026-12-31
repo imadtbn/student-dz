@@ -44,11 +44,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const query=normalize(input.value),terms=query.split(/\s+/).filter(Boolean),expanded=new Set(terms);
     groups.forEach(group=>{const aliases=group.map(normalize);if(aliases.some(alias=>terms.some(term=>alias.includes(term)||term.includes(alias))))aliases.forEach(alias=>expanded.add(alias));});
     let pool=activeType==='all'?items:items.filter(item=>item.type===activeType);
-    let ranked=query.length<2?pool.map(item=>({item,score:0,matched:0})):pool.map(item=>({item,...scoreItem(item,terms,expanded,query)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.matched-a.matched||a.item.title.localeCompare(b.item.title,'ar'));
+    let ranked=query.length<2?(activeType==='all'?[]:pool.map(item=>({item,score:0,matched:0}))):pool.map(item=>({item,...scoreItem(item,terms,expanded,query)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.matched-a.matched||a.item.title.localeCompare(b.item.title,'ar'));
     const total=ranked.length,pages=Math.max(1,Math.ceil(total/pageSize));page=Math.min(page,pages);
     const visible=ranked.slice((page-1)*pageSize,page*pageSize);
     count.textContent=total+' نتيجة';
-    status.textContent=query.length<2?'اكتب كلمتين على الأقل لبدء البحث، أو تصفح التصنيفات.':(total?'نتائج البحث عن: '+input.value:'لا توجد نتائج مطابقة');
+    status.textContent=query.length<2?'اكتب كلمتين على الأقل لبدء البحث، أو اختر تصنيفاً لتصفح محتواه.':(total?'نتائج البحث عن: '+input.value:'لا توجد نتائج مطابقة');
     results.innerHTML=visible.length?visible.map(({item})=>`<a class="search-page-result" href="${escapeHtml(CONFIG.getUrl(item.url))}"><span class="search-result-icon"><i class="fa-solid ${iconFor(item.displayType)}" aria-hidden="true"></i></span><span><strong>${escapeHtml(item.title)}</strong><small class="search-result-type">${escapeHtml(item.displayType)}</small><p>${escapeHtml(item.description||'')}</p></span></a>`).join(''):'<div class="search-page-empty"><strong>لم نعثر على نتائج مطابقة</strong>جرّب كلمة أقصر أو تصنيفاً مختلفاً، أو استخدم مرادفاً عربياً أو فرنسياً.</div>';
     pagination.innerHTML=pages>1?`<button type="button" data-page="${Math.max(1,page-1)}" ${page===1?'disabled':''}>السابق</button><span>صفحة ${page} من ${pages}</span><button type="button" data-page="${Math.min(pages,page+1)}" ${page===pages?'disabled':''}>التالي</button>`:'';
     filters.forEach(button=>{const active=button.dataset.pageFilter===activeType;button.setAttribute('aria-pressed',String(active));});
