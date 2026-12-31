@@ -1,0 +1,62 @@
+name: Search Quality Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'search.html'
+      - 'assets/js/search.js'
+      - 'assets/js/search-page.js'
+      - 'assets/js/theme.js'
+      - 'assets/js/pwa.js'
+      - 'assets/css/main.css'
+      - 'assets/css/responsive.css'
+      - 'data/search/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'scripts/test-search-quality.py'
+      - '.github/workflows/search-quality.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'search.html'
+      - 'assets/js/search.js'
+      - 'assets/js/search-page.js'
+      - 'assets/js/theme.js'
+      - 'assets/js/pwa.js'
+      - 'assets/css/main.css'
+      - 'assets/css/responsive.css'
+      - 'data/search/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'scripts/test-search-quality.py'
+      - '.github/workflows/search-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: search-quality-\${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate search, responsive UI and PWA
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check test syntax
+        run: python -m py_compile scripts/test-search-quality.py
+      - name: Run search quality checks
+        run: python scripts/test-search-quality.py
+      - name: Validate SEO metadata, sitemap and robots
+        run: python scripts/validate-seo.py
