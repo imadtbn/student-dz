@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const renderResults=query=>{
         const normalizedQuery=normalize(query);
         if(normalizedQuery.length<2){searchResults.style.display='none';searchResults.innerHTML='';hideResults();return;}
-        const terms=normalizedQuery.split(/\\s+/).filter(Boolean);
+        const terms=normalizedQuery.split(/\s+/).filter(Boolean);
         const expandedTerms=new Set(terms);
         synonymGroups.forEach(group=>{
             const aliases=group.map(normalize);
