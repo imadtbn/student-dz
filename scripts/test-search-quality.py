@@ -126,6 +126,8 @@ theme_js = read("assets/js/theme.js")
 check('[data-theme="dark"]' in main_css, "Dark theme variables missing")
 check("setAttribute('data-theme', theme)" in theme_js, "Theme controller does not apply theme")
 check("localStorage.setItem('theme'" in theme_js, "Theme preference persistence missing")
+check("'/search.html'" in read("assets/js/config.js"), "Internal noindex search page is not excluded from AdSense")
+check("#657476" in main_css, "Search-page muted text contrast override is missing")
 check(re.search(r"@media\s*\(\s*max-width\s*:\s*768px\s*\)", main_css + responsive_css) is not None,
       "Mobile breakpoint rules missing")
 check(re.search(r"\.search-page-results\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)", main_css) is not None,
