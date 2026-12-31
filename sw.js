@@ -41,6 +41,7 @@ const ASSETS_TO_CACHE = [
     './assets/js/navigation.js',
     './assets/js/search.js',
     './assets/js/search-page.js',
+    './assets/js/search-navigation.js',
     './assets/js/theme.js',
     './assets/js/pwa.js',
     './data/search/search-index.json',
