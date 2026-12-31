@@ -78,28 +78,26 @@ jobs:
         run: |
           mkdir -p /tmp/student-dz-root
           ln -s "$GITHUB_WORKSPACE" /tmp/student-dz-root/student-dz
-          python -m http.server 4173 --directory /tmp/student-dz-root >/tmp/student-dz-http.log 2>&1 &
-          for attempt in $(seq 1 20); do
-            if curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null; then
-              exit 0
-            fi
-            sleep 1
-          done
-          cat /tmp/student-dz-http.log
-          exit 1
 
       - name: Install Lighthouse CLI
         run: npm install --global lighthouse
 
-      - name: Audit search page on mobile
+      - name: Audit search page on mobile and desktop
         run: |
+          python -m http.server 4173 --directory /tmp/student-dz-root >/tmp/student-dz-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null
           lighthouse http://127.0.0.1:4173/student-dz/search.html \
             --chrome-flags="--headless --no-sandbox" \
             --only-categories=performance,accessibility,best-practices,seo \
             --output=json --output-path=./lighthouse-search-mobile.json
-
-      - name: Audit search page on desktop
-        run: |
           lighthouse http://127.0.0.1:4173/student-dz/search.html \
             --preset=desktop \
             --chrome-flags="--headless --no-sandbox" \
