@@ -11,7 +11,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const escapeHtml=value=>String(value||'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   const labels={tool:'أداة',procedure:'إجراء',faq:'سؤال شائع',university:'جامعة',school:'كلية / مدرسة',residence:'إقامة',platform:'خدمة'};
   const icons={'أداة':'fa-calculator','إجراء':'fa-list-check','سؤال شائع':'fa-circle-question','جامعة':'fa-building-columns','كلية / مدرسة':'fa-school','إقامة':'fa-building','خدمة':'fa-globe'};
-  let items=[],groups=[],activeType=new URLSearchParams(location.search).get('type')||'all',page=1;
+  const requestedType=new URLSearchParams(location.search).get('type')||'all';
+  const allowedTypes=['all','tool','university','school','residence','platform','procedure','faq'];
+  let items=[],groups=[],activeType=allowedTypes.includes(requestedType)?requestedType:'all',page=1;
   const pageSize=12;
   try{
     const [ir,sr]=await Promise.all([fetch(CONFIG.getUrl('data/search/search-index.json')),fetch(CONFIG.getUrl('data/search/synonyms.json'))]);
