@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
         const queryParam=encodeURIComponent(query.trim());
-        searchResults.innerHTML=matches.map(({item},i)=>`<a id="search-option-${i}" class="search-result-item" role="option" aria-selected="false" href="${escapeHtml(CONFIG.getUrl(item.url))}"><span class="search-result-icon"><i class="fa-solid ${getIcon(item.type)}" aria-hidden="true"></i></span><span class="search-result-content"><strong>${escapeHtml(item.name)}</strong><small><span class="search-result-type">${escapeHtml(item.type)}</span>${item.description?' · '+escapeHtml(item.description).slice(0,110):''}</small></span><i class="fa-solid fa-arrow-left search-result-arrow" aria-hidden="true"></i></a>`).join('')+`<div class="search-results-footer"><span>${matches.length} نتائج معروضة</span><a href="${CONFIG.getUrl('search.html')}?q=${queryParam}&type=${activeFilter}">عرض كل النتائج <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></div>`;
+        searchResults.innerHTML=matches.map(({item},i)=>`<a id="search-option-${i}" class="search-result-item" role="option" aria-selected="false" href="${escapeHtml(CONFIG.getUrl(item.url))}"><span class="search-result-icon"><i class="fa-solid ${getIcon(item.type)}" aria-hidden="true"></i></span><span class="search-result-content"><strong>${escapeHtml(item.name)}</strong><small><span class="search-result-type">${escapeHtml(item.type)}</span>${item.description?' · '+escapeHtml(item.description).slice(0,110):''}</small></span><i class="fa-solid fa-arrow-left search-result-arrow" aria-hidden="true"></i></a>`).join('')+`<a id="search-option-${matches.length}" class="search-results-footer" role="option" aria-selected="false" href="${CONFIG.getUrl('search.html')}?q=${queryParam}&type=${activeFilter}">عرض كل النتائج (${matches.length} معروضة) <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>`;
     };
     searchInput.addEventListener('input',event=>renderResults(event.target.value));
     document.addEventListener('click',event=>{
@@ -161,5 +161,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         if(popular){searchInput.value=popular.dataset.searchQuery||'';searchInput.focus();renderResults(searchInput.value);}
     });
     searchInput.addEventListener('keydown',event=>{const options=searchResults.querySelectorAll('[role="option"]');if(event.key==='Escape'){hideResults();return;}if(searchResults.style.display==='none'||!options.length)return;if(event.key==='ArrowDown'){event.preventDefault();activeIndex=(activeIndex+1)%options.length;updateActive();}else if(event.key==='ArrowUp'){event.preventDefault();activeIndex=(activeIndex-1+options.length)%options.length;updateActive();}else if(event.key==='Enter'&&activeIndex>=0){event.preventDefault();options[activeIndex].click();}});
-    document.addEventListener('click',event=>{if(!event.target.closest('.search-box'))hideResults();});
+    document.addEventListener('click',event=>{if(!event.target.closest('.search-box,[data-search-filter],[data-search-query]'))hideResults();});
 });
