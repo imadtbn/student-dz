@@ -89,6 +89,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
 
 /* Global feedback. */
 (function loadGlobalFeedback() {
+    if (window.location.pathname.endsWith('/search.html')) return;
     function load() {
         if (window.__studentDzFeedbackLoader) return;
         window.__studentDzFeedbackLoader = true;
@@ -101,7 +102,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
 
 /* Shared AdSense loader: one responsive ad unit per normal site page. */
 (function loadGlobalAds() {
-    const EXCLUDED = ['/404.html', '/offline.html'];
+    const EXCLUDED = ['/404.html', '/offline.html', '/search.html'];
     let settings = null;
     function isEligible() { const path = window.location.pathname.replace(/\/+$/, '') || '/'; return !EXCLUDED.some(item => path.endsWith(item)); }
     function getAdType() {
@@ -178,6 +179,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
 
 /* Shared page-sharing controls: available even on pages without the navigation bundle. */
 (function loadStudentShareTools() {
+    if (window.location.pathname.endsWith('/search.html')) return;
     const base = window.CONFIG?.BASE_PATH || '/student-dz';
     if (!document.getElementById('studentDzShareToolsCss')) {
         const link = document.createElement('link');

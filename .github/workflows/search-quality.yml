@@ -1,0 +1,161 @@
+name: Search Quality Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'search.html'
+      - 'assets/js/search.js'
+      - 'assets/js/search-page.js'
+      - 'assets/js/theme.js'
+      - 'assets/js/pwa.js'
+      - 'assets/css/main.css'
+      - 'assets/css/responsive.css'
+      - 'data/search/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'scripts/test-search-quality.py'
+      - 'scripts/test-search-browser.mjs'
+      - '.github/workflows/search-quality.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'search.html'
+      - 'assets/js/search.js'
+      - 'assets/js/search-page.js'
+      - 'assets/js/theme.js'
+      - 'assets/js/pwa.js'
+      - 'assets/css/main.css'
+      - 'assets/css/responsive.css'
+      - 'data/search/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'scripts/test-search-quality.py'
+      - '.github/workflows/search-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: search-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate search, responsive UI and PWA
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check test syntax
+        run: python -m py_compile scripts/test-search-quality.py
+      - name: Run search quality checks
+        run: python scripts/test-search-quality.py
+      - name: Validate SEO metadata, sitemap and robots
+        run: python scripts/validate-seo.py
+
+  lighthouse:
+    name: Lighthouse mobile and desktop audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prepare base-path-compatible local site
+        run: |
+          mkdir -p /tmp/student-dz-root
+          ln -s "$GITHUB_WORKSPACE" /tmp/student-dz-root/student-dz
+
+      - name: Install Lighthouse CLI
+        run: npm install --global lighthouse
+
+      - name: Audit search page on mobile and desktop
+        run: |
+          python -m http.server 4173 --directory /tmp/student-dz-root >/tmp/student-dz-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null
+          lighthouse http://127.0.0.1:4173/student-dz/search.html \
+            --chrome-flags="--headless --no-sandbox" \
+            --only-categories=performance,accessibility,best-practices \
+            --output=json --output-path=./lighthouse-search-mobile.json
+          lighthouse http://127.0.0.1:4173/student-dz/search.html \
+            --preset=desktop \
+            --chrome-flags="--headless --no-sandbox" \
+            --only-categories=performance,accessibility,best-practices \
+            --output=json --output-path=./lighthouse-search-desktop.json
+
+      - name: Print Lighthouse category scores
+        run: |
+          python - <<'PY'
+          import json
+          for filename in ("lighthouse-search-mobile.json", "lighthouse-search-desktop.json"):
+              with open(filename, encoding="utf-8") as handle:
+                  report = json.load(handle)
+              scores = report.get("categories", {})
+              print(filename)
+              for key in ("performance", "accessibility", "best-practices"):
+                  value = scores.get(key, {}).get("score")
+                  print(f"  {key}: {round(value * 100) if value is not None else 'n/a'}")
+          PY
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: student-dz-search-lighthouse
+          path: |
+            lighthouse-search-mobile.json
+            lighthouse-search-desktop.json
+          if-no-files-found: warn
+
+  browser:
+    name: Chromium search, mobile and offline integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Run browser integration tests
+        run: |
+          mkdir -p /tmp/student-dz-root
+          ln -s "$GITHUB_WORKSPACE" /tmp/student-dz-root/student-dz
+          python -m http.server 4173 --directory /tmp/student-dz-root >/tmp/student-dz-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null
+          node scripts/test-search-browser.mjs http://127.0.0.1:4173/student-dz

@@ -31,13 +31,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=optional" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
-  <script src="assets/js/config.js"></script>
+  <script src="assets/js/config.js" defer></script>
 </head>
-<body>
+<body class="search-page-body">
 <header class="site-header">
   <div class="container">
     <a href="index.html" class="logo"><img src="assets/images/icon.png" alt="Student DZ" width="32" height="32" style="border-radius:8px"> Student DZ</a>
@@ -51,7 +50,7 @@
       <a href="platforms/index.html" class="nav-link">منصات</a>
     </nav>
     <div class="header-actions">
-      <button class="icon-btn" id="themeToggle" aria-label="تبديل الوضع"><i class="fa-solid fa-moon"></i></button>
+      <button class="icon-btn" id="themeToggle" aria-label="تبديل الوضع">🌙</button>
       <button class="hamburger" id="menuToggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mainNav">☰</button>
     </div>
   </div>
@@ -59,7 +58,7 @@
 <main class="search-page">
   <div class="container">
     <header class="search-page-header">
-      <h1><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> البحث في Student DZ</h1>
+      <h1>البحث في Student DZ</h1>
       <p>ابحث في الجامعات والمدارس والإقامات والأدوات والمنصات والأدلة الجامعية.</p>
     </header>
     <form class="search-page-form" role="search" onsubmit="return false">
@@ -79,7 +78,7 @@
     <div class="search-page-meta"><span id="searchPageStatus" role="status" aria-live="polite">جاري تحميل فهرس البحث...</span><strong id="searchPageCount">0 نتيجة</strong></div>
     <div id="searchPageResults" class="search-page-results" aria-live="polite"></div>
     <nav id="searchPagePagination" class="search-page-pagination" aria-label="صفحات نتائج البحث"></nav>
-    <a class="search-page-home" href="index.html"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> العودة إلى الصفحة الرئيسية</a>
+    <a class="search-page-home" href="index.html">العودة إلى الصفحة الرئيسية</a>
   </div>
 </main>
 <footer class="site-footer">
@@ -88,8 +87,9 @@
   </div>
 </footer>
 <script src="assets/js/theme.js"></script>
-<script src="assets/js/navigation.js"></script>
+<script src="assets/js/search-navigation.js"></script>
 <script src="assets/js/search-page.js"></script>
+<script src="assets/js/pwa.js"></script>
 <script>document.getElementById('currentYear').textContent=new Date().getFullYear();</script>
 </body>
 </html>

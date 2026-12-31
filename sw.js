@@ -1,8 +1,9 @@
 // Student DZ service worker: fresh navigation/data with fast static assets and resilient offline fallback.
-const CACHE_NAME = 'student-dz-runtime-v10-install-top';
+const CACHE_NAME = 'student-dz-runtime-v11-search-offline';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
+    './search.html',
     './offline.html',
     './tools/flashcards.html',
     './tools/exam-planner.html',
@@ -38,6 +39,13 @@ const ASSETS_TO_CACHE = [
     './assets/js/config.js',
     './assets/js/app.js',
     './assets/js/navigation.js',
+    './assets/js/search.js',
+    './assets/js/search-page.js',
+    './assets/js/search-navigation.js',
+    './assets/js/theme.js',
+    './assets/js/pwa.js',
+    './data/search/search-index.json',
+    './data/search/synonyms.json',
     './assets/js/share-tools.js',
     './assets/images/icon.png',
     './assets/images/icon-192.png',
