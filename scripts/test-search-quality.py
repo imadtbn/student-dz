@@ -114,7 +114,7 @@ check('assets/js/config.js" defer' in search_html, "Search page config script is
 check("fa-solid" not in page_js, "Search page results still depend on the icon font")
 check('id="searchPageInput"' in search_html and 'id="searchPageResults"' in search_html, "Search controls missing")
 check('aria-live="polite"' in search_html and 'role="status"' in search_html, "Accessible search status missing")
-for asset in ("assets/js/search-page.js", "assets/js/theme.js", "assets/js/navigation.js", "assets/js/pwa.js"):
+for asset in ("assets/js/search-page.js", "assets/js/theme.js", "assets/js/search-navigation.js", "assets/js/pwa.js"):
     check(asset in search_markup.scripts, f"Search page does not load {asset}")
 for reference in search_markup.links + search_markup.scripts + search_markup.styles:
     parsed = urlparse(urljoin(SITE + "search.html", reference))
@@ -155,7 +155,7 @@ except (json.JSONDecodeError, OSError, TypeError) as exc:
 
 sw = read("sw.js")
 check("student-dz-runtime-v11-search-offline" in sw, "PWA cache version was not bumped")
-for asset in ("./search.html", "./assets/js/search-page.js", "./assets/js/theme.js",
+for asset in ("./search.html", "./assets/js/search-page.js", "./assets/js/search-navigation.js", "./assets/js/theme.js",
               "./assets/js/pwa.js", "./data/search/search-index.json", "./data/search/synonyms.json"):
     check(f"'{asset}'" in sw, f"Offline search asset is not precached: {asset}")
 check("self.skipWaiting()" in sw and "self.clients.claim()" in sw, "Service worker lifecycle handling missing")
