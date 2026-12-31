@@ -101,7 +101,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;
 
 /* Shared AdSense loader: one responsive ad unit per normal site page. */
 (function loadGlobalAds() {
-    const EXCLUDED = ['/404.html', '/offline.html'];
+    const EXCLUDED = ['/404.html', '/offline.html', '/search.html'];
     let settings = null;
     function isEligible() { const path = window.location.pathname.replace(/\/+$/, '') || '/'; return !EXCLUDED.some(item => path.endsWith(item)); }
     function getAdType() {
