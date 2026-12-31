@@ -16,6 +16,7 @@ on:
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'scripts/test-search-quality.py'
+      - 'scripts/test-search-browser.mjs'
       - '.github/workflows/search-quality.yml'
   push:
     branches: [main]
@@ -127,3 +128,34 @@ jobs:
             lighthouse-search-mobile.json
             lighthouse-search-desktop.json
           if-no-files-found: warn
+
+  browser:
+    name: Chromium search, mobile and offline integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Run browser integration tests
+        run: |
+          mkdir -p /tmp/student-dz-root
+          ln -s "$GITHUB_WORKSPACE" /tmp/student-dz-root/student-dz
+          python -m http.server 4173 --directory /tmp/student-dz-root >/tmp/student-dz-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/student-dz/search.html >/dev/null
+          node scripts/test-search-browser.mjs http://127.0.0.1:4173/student-dz
