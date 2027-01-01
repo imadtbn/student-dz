@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Validate Student DZ SEO metadata and sitemap using only the Python standard library."""
+"""Validate Student DZ SEO metadata, description quality, sitemap and robots."""
 
 from __future__ import annotations
 
+import argparse
+import difflib
 import html
+import json
+import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
@@ -15,18 +21,20 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://imadtbn.github.io/student-dz/"
 BASE_PATH = "/student-dz/"
 SITEMAP_NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-EXPECTED_META = (
-    ("property", "og:title"), ("property", "og:description"),
-    ("property", "og:url"), ("property", "og:image"),
-    ("property", "og:site_name"), ("property", "og:locale"),
-    ("property", "og:type"), ("property", "og:image:secure_url"),
-    ("property", "og:image:type"), ("property", "og:image:width"),
-    ("property", "og:image:height"), ("name", "twitter:card"),
-    ("name", "twitter:url"), ("name", "twitter:title"),
-    ("name", "twitter:description"), ("name", "twitter:image"),
-)
+MIN_DESCRIPTION_LENGTH = 140
+MAX_DESCRIPTION_LENGTH = 160
+NEAR_DUPLICATE_THRESHOLD = 0.92
+EXCLUDED_PAGES = {
+    "pages/favorites.html": "indexing intent is not defined; personal local-storage page",
+}
 PLACEHOLDER_PAGES = {"pages/cookies.html", "pages/disclaimer.html", "pages/terms.html"}
 VERIFICATION_PAGES = {"google4e08a8803a39e9f9.html"}
+STOP_WORDS = {
+    "في", "من", "على", "إلى", "عن", "مع", "هذا", "هذه", "ذلك", "تلك",
+    "هو", "هي", "كل", "أو", "ثم", "كما", "بين", "عبر", "لدى", "بعد",
+    "قبل", "حتى", "عند", "يمكن", "لـ", "و", "the", "and", "for", "with",
+    "from", "your", "you", "are", "this", "that", "into", "using",
+}
 
 
 class PageParser(HTMLParser):
@@ -35,7 +43,12 @@ class PageParser(HTMLParser):
         self.meta: dict[tuple[str, str], list[str]] = {}
         self.canonicals: list[str] = []
         self.title_parts: list[str] = []
+        self.h1_parts: list[str] = []
+        self.body_parts: list[str] = []
         self.in_title = False
+        self.in_h1 = False
+        self.in_body = False
+        self.skip_depth = 0
         self.has_head = False
         self.robots: list[str] = []
 
@@ -46,6 +59,12 @@ class PageParser(HTMLParser):
             self.has_head = True
         elif tag == "title":
             self.in_title = True
+        elif tag == "body":
+            self.in_body = True
+        elif tag == "h1":
+            self.in_h1 = True
+        elif tag in {"script", "style", "noscript", "svg", "nav", "footer"}:
+            self.skip_depth += 1
         elif tag == "link" and "canonical" in values.get("rel", "").lower().split():
             self.canonicals.append(values.get("href", "").strip())
         elif tag == "meta":
@@ -56,17 +75,74 @@ class PageParser(HTMLParser):
             if values.get("name", "").lower() == "robots":
                 self.robots.append(values.get("content", "").strip().lower())
 
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
     def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "title":
+        tag = tag.lower()
+        if tag == "title":
             self.in_title = False
+        elif tag == "h1":
+            self.in_h1 = False
+        elif tag == "body":
+            self.in_body = False
+        elif tag in {"script", "style", "noscript", "svg", "nav", "footer"} and self.skip_depth:
+            self.skip_depth -= 1
 
     def handle_data(self, data: str) -> None:
         if self.in_title:
             self.title_parts.append(data)
+        if self.skip_depth:
+            return
+        if self.in_h1:
+            self.h1_parts.append(data)
+        if self.in_body:
+            self.body_parts.append(data)
 
 
 def normalized(value: str) -> str:
-    return " ".join(html.unescape(value).split())
+    value = html.unescape(value)
+    value = unicodedata.normalize("NFKC", value)
+    value = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", value)
+    value = value.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي")
+    return " ".join(value.casefold().split())
+
+
+def tokens(value: str) -> list[str]:
+    value = normalized(value)
+    found = re.findall(r"[a-z0-9]+|[\u0621-\u064A]{3,}", value)
+    return [word for word in found if word not in STOP_WORDS and len(word) > 2]
+
+
+def description_quality(description: str, title: str, h1: str, body: str) -> list[str]:
+    issues: list[str] = []
+    clean = normalized(description)
+    length = len(description.strip())
+
+    if not clean:
+        return ["description is empty"]
+    if length < MIN_DESCRIPTION_LENGTH or length > MAX_DESCRIPTION_LENGTH:
+        issues.append(
+            f"description length is {length}; expected {MIN_DESCRIPTION_LENGTH}-{MAX_DESCRIPTION_LENGTH} characters"
+        )
+
+    if any(marker in description for marker in ("\ufffd", "Ã", "Â", "â€", "ï»¿")):
+        issues.append("description contains suspicious character encoding")
+
+    words = tokens(description)
+    counts = Counter(words)
+    stuffed = [word for word, count in counts.items() if count >= 4 or count / max(len(words), 1) > 0.25]
+    if stuffed:
+        issues.append("possible keyword stuffing: " + ", ".join(sorted(stuffed)))
+
+    content_words = set(tokens(title + " " + h1 + " " + body[:12000]))
+    desc_words = set(words)
+    overlap = desc_words & content_words
+    if len(overlap) < 2:
+        issues.append("description has insufficient lexical relevance to page title, H1 and visible content")
+
+    return issues
 
 
 def local_file_for_url(url: str) -> Path | None:
@@ -81,7 +157,7 @@ def local_file_for_url(url: str) -> Path | None:
     return ROOT / relative
 
 
-def validate_page(path: Path) -> tuple[list[str], list[str]]:
+def validate_page(path: Path) -> tuple[list[str], list[str], dict | None]:
     errors: list[str] = []
     warnings: list[str] = []
     rel = path.relative_to(ROOT).as_posix()
@@ -92,12 +168,18 @@ def validate_page(path: Path) -> tuple[list[str], list[str]]:
 
     if not parser.has_head:
         if rel in PLACEHOLDER_PAGES:
-            warnings.append(f"{rel}: placeholder file is empty or has no HTML head; skipped")
+            warnings.append(f"{rel}: empty placeholder file; skipped")
         elif rel in VERIFICATION_PAGES:
             warnings.append(f"{rel}: verification token file; SEO checks skipped")
         else:
             errors.append(f"{rel}: missing <head> element")
-        return errors, warnings
+        return errors, warnings, None
+
+    is_noindex = any("noindex" in value for value in parser.robots)
+    if rel in EXCLUDED_PAGES:
+        warnings.append(f"{rel}: description quality checks skipped ({EXCLUDED_PAGES[rel]})")
+    elif is_noindex:
+        warnings.append(f"{rel}: non-indexable page; description quality checks skipped")
 
     def one(attr: str, key: str) -> str:
         values = parser.meta.get((attr, key), [])
@@ -169,9 +251,54 @@ def validate_page(path: Path) -> tuple[list[str], list[str]]:
         if image_target is not None and not image_target.is_file():
             errors.append(f"{rel}: og:image file does not exist: {og_image}")
 
-    if rel in {"404.html", "offline.html"} and not any("noindex" in value for value in parser.robots):
+    if rel in {"404.html", "offline.html"} and not is_noindex:
         errors.append(f"{rel}: expected robots noindex directive")
 
+    quality_issues: list[str] = []
+    if not is_noindex and rel not in EXCLUDED_PAGES:
+        quality_issues = description_quality(
+            description,
+            "".join(parser.title_parts),
+            "".join(parser.h1_parts),
+            " ".join(parser.body_parts),
+        )
+        for issue in quality_issues:
+            errors.append(f"{rel}: {issue}")
+
+    record = {
+        "path": rel,
+        "indexable": not is_noindex and rel not in EXCLUDED_PAGES,
+        "description_length": len(description),
+        "description": description,
+        "quality_issues": quality_issues,
+    }
+    return errors, warnings, record
+
+
+def validate_description_uniqueness(records: list[dict]) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    by_description: dict[str, list[str]] = {}
+    for record in records:
+        if not record["indexable"]:
+            continue
+        key = normalized(record["description"])
+        by_description.setdefault(key, []).append(record["path"])
+
+    for paths in by_description.values():
+        if len(paths) > 1:
+            errors.append("duplicate meta description used by indexable pages: " + ", ".join(paths))
+
+    unique = [record for record in records if record["indexable"] and normalized(record["description"])]
+    for index, first in enumerate(unique):
+        first_text = normalized(first["description"])
+        for second in unique[index + 1:]:
+            second_text = normalized(second["description"])
+            ratio = difflib.SequenceMatcher(None, first_text, second_text).ratio()
+            if ratio >= NEAR_DUPLICATE_THRESHOLD and first_text != second_text:
+                warnings.append(
+                    f"near-duplicate descriptions ({ratio:.2f}): {first['path']} <> {second['path']}"
+                )
     return errors, warnings
 
 
@@ -205,7 +332,7 @@ def validate_sitemap(html_files: set[str]) -> list[str]:
         elif target.relative_to(ROOT).as_posix() not in html_files:
             errors.append(f"sitemap.xml: URL does not point to an HTML page: {loc}")
 
-        if loc.endswith(("/404.html", "/offline.html")):
+        if loc.endswith(("/404.html", "/offline.html", "/search.html")):
             errors.append(f"sitemap.xml: non-indexable utility page must not be listed: {loc}")
 
         lastmod = entry.find("sm:lastmod", SITEMAP_NS)
@@ -219,16 +346,26 @@ def validate_sitemap(html_files: set[str]) -> list[str]:
 
 
 def main() -> int:
+    cli = argparse.ArgumentParser(description="Validate Student DZ SEO quality.")
+    cli.add_argument("--report", help="Optional JSON report output path.")
+    args = cli.parse_args()
+
     errors: list[str] = []
     warnings: list[str] = []
+    records: list[dict] = []
     html_paths = sorted(path for path in ROOT.rglob("*.html") if ".git" not in path.parts)
     html_files = {path.relative_to(ROOT).as_posix() for path in html_paths}
 
     for path in html_paths:
-        page_errors, page_warnings = validate_page(path)
+        page_errors, page_warnings, record = validate_page(path)
         errors.extend(page_errors)
         warnings.extend(page_warnings)
+        if record:
+            records.append(record)
 
+    duplicate_errors, duplicate_warnings = validate_description_uniqueness(records)
+    errors.extend(duplicate_errors)
+    warnings.extend(duplicate_warnings)
     errors.extend(validate_sitemap(html_files))
 
     robots_path = ROOT / "robots.txt"
@@ -237,7 +374,23 @@ def main() -> int:
     elif SITE + "sitemap.xml" not in robots_path.read_text(encoding="utf-8"):
         errors.append(f"robots.txt: missing Sitemap directive for {SITE}sitemap.xml")
 
-    print(f"Checked {len(html_paths)} HTML files.")
+    indexable = [record for record in records if record["indexable"]]
+    report = {
+        "status": "FAILED" if errors else "PASSED",
+        "html_files_scanned": len(html_paths),
+        "indexable_pages_checked": len(indexable),
+        "excluded_pages": len(records) - len(indexable),
+        "unique_descriptions": len({normalized(record["description"]) for record in indexable}),
+        "near_duplicate_threshold": NEAR_DUPLICATE_THRESHOLD,
+        "description_length_range": [MIN_DESCRIPTION_LENGTH, MAX_DESCRIPTION_LENGTH],
+        "warnings": warnings,
+        "errors": errors,
+        "pages": records,
+    }
+
+    print(f"HTML files scanned: {len(html_paths)}")
+    print(f"Indexable pages checked: {len(indexable)}")
+    print(f"Excluded pages: {len(records) - len(indexable)}")
     print(f"Warnings: {len(warnings)}")
     for warning in warnings:
         print(f"WARNING: {warning}")
@@ -245,10 +398,16 @@ def main() -> int:
     for error in errors:
         print(f"ERROR: {error}")
 
+    if args.report:
+        report_path = Path(args.report)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"JSON report written: {report_path}")
+
     if errors:
-        print("SEO quality validation FAILED.")
+        print("SEO description quality validation FAILED.")
         return 1
-    print("SEO quality validation PASSED.")
+    print("SEO description quality validation PASSED.")
     return 0
 
 
