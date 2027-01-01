@@ -1,0 +1,309 @@
+{
+  "repository": "imadtbn/student-dz",
+  "source_branch": "main",
+  "audit_date": "2027-01-01",
+  "discovery_method": "GitHub code search for meta description, followed by individual file fetches",
+  "completeness": "PARTIAL",
+  "total_inspected": 42,
+  "indexable": 38,
+  "excluded_noindex": 3,
+  "robots_unspecified": 1,
+  "exact_duplicate_groups": 0,
+  "limitations": "The GitHub code-search result is not a recursive repository tree. This report covers 42 discovered HTML pages only; files not returned by code search may be missing. Full tree reconciliation is required before claiming complete coverage.",
+  "pages": [
+    {
+      "path": "404.html",
+      "characters": 52,
+      "indexability": "noindex",
+      "description": "الصفحة التي تبحث عنها غير موجودة في منصة Student DZ.",
+      "review_status": "excluded from indexable-description optimization"
+    },
+    {
+      "path": "search.html",
+      "characters": 141,
+      "indexability": "noindex",
+      "description": "ابحث في الجامعات والمدارس والإقامات الجامعية والأدوات والمنصات والإجراءات والأدلة الطلابية الجزائرية من محرك بحث موحد يدعم العربية والفرنسية.",
+      "review_status": "excluded from indexable-description optimization"
+    },
+    {
+      "path": "offline.html",
+      "characters": 68,
+      "indexability": "noindex",
+      "description": "تعذر الاتصال بالإنترنت. يمكنك العودة عند توفر الاتصال لإكمال التصفح.",
+      "review_status": "excluded from indexable-description optimization"
+    },
+    {
+      "path": "pages/about.html",
+      "characters": 105,
+      "indexability": "index",
+      "description": "تعرف على منصة Student DZ ومهمتها في جمع الأدوات والمعلومات والخدمات المفيدة للطالب الجزائري في مكان واحد.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "index.html",
+      "characters": 113,
+      "indexability": "index",
+      "description": "منصة مساعد الطالب الجزائري للخدمات الجامعية والمعلومات التعليمية والموارد الدراسية والأدوات الرقمية في مكان واحد.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "ecoles/index.html",
+      "characters": 79,
+      "indexability": "index",
+      "description": "دليل المدارس العليا والمعاهد في الجزائر، مع البحث حسب المؤسسة والولاية والتخصص.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "pages/contact.html",
+      "characters": 100,
+      "indexability": "index",
+      "description": "تواصل مع فريق Student DZ لإرسال الملاحظات والاقتراحات والإبلاغ عن الأخطاء المتعلقة بالموقع والمحتوى.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "pages/privacy.html",
+      "characters": 101,
+      "indexability": "index",
+      "description": "سياسة الخصوصية لمنصة Student DZ وشرح عام لكيفية التعامل مع بيانات التصفح والتخزين والخدمات المستخدمة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/pomodoro.html",
+      "characters": 123,
+      "indexability": "index",
+      "description": "نظّم وقت الدراسة باستخدام مؤقت بومودورو لجلسات التركيز والاستراحة. اضبط مدة العمل والراحة لتحسين إدارة الوقت وإنجاز المهام.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/maps.html",
+      "characters": 141,
+      "indexability": "index",
+      "description": "استكشف خريطة تفاعلية لمواقع الجامعات والمدارس العليا والمعاهد والإقامات الجامعية في الجزائر، وابحث عن المؤسسات والخدمات الطلابية حسب الولاية.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "platforms/index.html",
+      "characters": 86,
+      "indexability": "index",
+      "description": "دليل المنصات والخدمات الرقمية الرسمية التي يحتاجها الطالب الجزائري خلال مساره الدراسي.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "pages/favorites.html",
+      "characters": 108,
+      "indexability": "unspecified",
+      "description": "احفظ أدواتك وجامعاتك ومدارسك وإقاماتك ومنصاتك المفضلة في مكان واحد، مع إمكانية التعديل والحذف والبحث السريع.",
+      "review_status": "verify robots and indexing intent"
+    },
+    {
+      "path": "tools/pdf-tools.html",
+      "characters": 129,
+      "indexability": "index",
+      "description": "ادمج عدة ملفات PDF في مستند واحد مجاناً مباشرة من المتصفح، دون رفع ملفاتك إلى خادم. أداة عملية لتنظيم المحاضرات والبحوث الجامعية.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "transport/index.html",
+      "characters": 94,
+      "indexability": "index",
+      "description": "أداة ومعلومات النقل الجامعي لمساعدة الطالب الجزائري على الوصول بين الجامعة والإقامة أو المحطة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/text-tools.html",
+      "characters": 127,
+      "indexability": "index",
+      "description": "استخدم أدوات مجانية لمعالجة النصوص العربية: احسب الكلمات والأحرف، ونظّف المسافات ونظّم نصوص البحوث والواجبات مباشرة في المتصفح.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/calculator.html",
+      "characters": 109,
+      "indexability": "index",
+      "description": "آلة حاسبة ذكية للطالب الجزائري مع حفظ المعادلات والنتائج في المتصفح وإمكانية تعديلها وإعادة استخدامها وحذفها.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "categories/tools.html",
+      "characters": 107,
+      "indexability": "index",
+      "description": "مجموعة أدوات رقمية مجانية ومفيدة للطالب الجزائري، من حساب المعدل وتنظيم الوقت إلى أدوات الدراسة والإنتاجية.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "residences/index.html",
+      "characters": 97,
+      "indexability": "index",
+      "description": "دليل الإقامات الجامعية في الجزائر لمساعدة الطالب على البحث عن الإقامة وموقعها ومعلوماتها المتاحة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "universities/index.html",
+      "characters": 95,
+      "indexability": "index",
+      "description": "دليل الجامعات الجزائرية والكليات والتخصصات، مع معلومات ومواقع الجامعات المتاحة للطالب الجزائري.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/qibla-compass.html",
+      "characters": 123,
+      "indexability": "index",
+      "description": "حدد اتجاه القبلة والشمال الحقيقي باستخدام موقعك الحالي أو البحث عن اسم المدينة، مع بوصلة تفاعلية مجانية للهواتف والكمبيوتر.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/apa-generator.html",
+      "characters": 148,
+      "indexability": "index",
+      "description": "أنشئ مراجع APA الإصدار السابع للكتب والمقالات العلمية والمواقع بالعربية أو الفرنسية. نظّم قائمة المصادر وانسخها لاستخدامها في البحوث ومذكرات التخرج.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/research-plan.html",
+      "characters": 120,
+      "indexability": "index",
+      "description": "أنشئ مخططاً أولياً لخطة بحث أو مذكرة تخرج، ونظّم الإشكالية والفرضيات والمقدمة والفصول وعناصر البحث الجامعي في قالب واضح.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/unit-converter.html",
+      "characters": 117,
+      "indexability": "index",
+      "description": "حوّل وحدات القياس بسرعة، بما فيها الطول والوزن والحجم ودرجة الحرارة والزمن. محول وحدات عملي للطلاب والاستخدام اليومي.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/study-schedule.html",
+      "characters": 116,
+      "indexability": "index",
+      "description": "أنشئ جدول دراسة أسبوعياً حسب المواد والأيام والأوقات، ونظّم حصص المراجعة والواجبات لتوزيع وقتك الدراسي بطريقة واضحة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/points-ranking.html",
+      "characters": 121,
+      "indexability": "index",
+      "description": "احسب مجموع النقاط والمتوسط الموزون والترتيب اعتماداً على العلامات والمعاملات. نظّم نتائجك الدراسية وقارن المعدلات بسهولة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/date-difference.html",
+      "characters": 126,
+      "indexability": "index",
+      "description": "احسب عدد الأيام بين تاريخين ميلاديين، واعرف المدة بالأسابيع والأيام بدقة. حاسبة مجانية للمدة الزمنية وتخطيط الدراسة والمواعيد.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/image-compressor.html",
+      "characters": 136,
+      "indexability": "index",
+      "description": "قلّل حجم الصور مباشرة من المتصفح مع التحكم في جودة الصورة، دون الحاجة إلى رفع ملفاتك إلى خادم. أداة سهلة لتجهيز الصور للدراسة والمشاركة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "categories/student-life.html",
+      "characters": 85,
+      "indexability": "index",
+      "description": "موارد وخدمات وأدوات تساعد الطالب الجزائري في حياته الجامعية والدراسة والتنظيم اليومي.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/arabic-dictionary.html",
+      "characters": 133,
+      "indexability": "index",
+      "description": "قاموس عربي عربي مجاني للطالب الجزائري: ابحث عن معاني الكلمات وجذورها ومرادفاتها وأضدادها، وتصفح الحروف واحفظ مفرداتك واختبر معلوماتك.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/qr-generator.html",
+      "characters": 116,
+      "indexability": "index",
+      "description": "حوّل الروابط والنصوص إلى رموز QR بسهولة ومجاناً مباشرة من المتصفح، وأنشئ رمزاً قابلاً للمسح لمشاركة المعلومات بسرعة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/semester-calculator.html",
+      "characters": 157,
+      "indexability": "index",
+      "description": "احسب المعدل السنوي من معدلات الفصول الدراسية الثلاثة وفق طريقة المتوسط الحسابي، مع توضيح خطوات الحساب. هذه الحاسبة للمعدل السنوي وليست لمعدل السداسي الجامعي.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/budget-calculator.html",
+      "characters": 135,
+      "indexability": "index",
+      "description": "خطّط ميزانيتك كطالب في الجزائر واحسب المصاريف اليومية والأسبوعية والشهرية والسنوية بالدينار الجزائري، مع تنظيم النفقات ومتابعة المتبقي.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/percentage-calculator.html",
+      "characters": 134,
+      "indexability": "index",
+      "description": "احسب النسبة المئوية لأي قيمة، واستخرج مقدار الزيادة أو النقصان ونسبة التغير بين رقمين. أداة مفيدة لحساب العلامات والخصومات والميزانية.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/flashcards.html",
+      "characters": 88,
+      "indexability": "index",
+      "description": "أنشئ بطاقات مراجعة من ملخصاتك، راجع بالتكرار المتباعد، واختبر معلوماتك للثانوي والجامعة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "pages/guides.html",
+      "characters": 103,
+      "indexability": "index",
+      "description": "دليل استخدام منصة Student DZ للوصول إلى الجامعات والمدارس والإقامات والمنصات والأدوات والخدمات المتاحة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/countdown.html",
+      "characters": 160,
+      "indexability": "index",
+      "description": "أنشئ عدّادًا تنازليًا لمواعيد الامتحانات والتسجيلات وإعلان النتائج والعطل الدراسية. تابع الأيام والساعات المتبقية، ونظّم رزنامتك وتذكيراتك بسهولة مع Student DZ.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/average-calculator.html",
+      "characters": 142,
+      "indexability": "index",
+      "description": "احسب معدل السداسي الجامعي في الجزائر بإدخال علامات الامتحان وTD أو TP ومعاملات المقاييس. اعرف المعدل الموزون مع شرح طريقة الحساب ومثال تطبيقي.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/hijri-calendar.html",
+      "characters": 114,
+      "indexability": "index",
+      "description": "حوّل بين التاريخين الميلادي والهجري، وابحث عن التاريخ الموافق، وتصفح رزنامة شهرية وشارك بطاقة تاريخ إسلامية مميزة.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/cv-builder.html",
+      "characters": 125,
+      "indexability": "index",
+      "description": "أنشئ سيرة ذاتية للطالب والخريج بسهولة، ونظّم بياناتك الشخصية والمسار الدراسي والخبرات والمهارات لتهيئة CV واضح وجاهز للتقديم.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/exam-planner.html",
+      "characters": 104,
+      "indexability": "index",
+      "description": "نظم امتحاناتك وفروضك وتسليم البحوث ومواعيد التسجيل، تابع العد التنازلي ووزع ساعات المراجعة وصدّر تقويمك.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/notes-calendar.html",
+      "characters": 122,
+      "indexability": "index",
+      "description": "نظّم ملاحظاتك ومهامك ومواعيدك الدراسية في تقويم واحد. سجّل الواجبات والتذكيرات وتابع برنامجك مع حفظ البيانات داخل المتصفح.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    },
+    {
+      "path": "tools/nutrition-calculator.html",
+      "characters": 145,
+      "indexability": "index",
+      "description": "احسب احتياجك اليومي من السعرات الحرارية، ومعدل الأيض BMR واستهلاك الطاقة TDEE، ووزّع البروتين والكربوهيدرات والدهون على وجباتك. تقديرات للبالغين.",
+      "review_status": "editorial relevance and uniqueness review pending"
+    }
+  ]
+}
