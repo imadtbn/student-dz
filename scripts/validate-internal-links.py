@@ -54,9 +54,7 @@ def local_target(current_file: str, reference: str) -> str | None:
         return current_file
     if path.endswith("/"):
         path += "index.html"
-    else:
-        path = posixpath.normpath(posixpath.join(posixpath.dirname(current_file), path))
-    return path
+    return posixpath.normpath(posixpath.join(posixpath.dirname(current_file), path))
 
 
 def validate_links() -> tuple[list[str], int, int]:
