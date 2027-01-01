@@ -11,6 +11,7 @@ on:
       - 'scripts/test_seo_validator.py'
       - 'scripts/validate-internal-links.py'
       - 'scripts/test_internal_links.py'
+      - 'reports/seo-final-review.md'
       - '.github/workflows/seo-quality.yml'
   push:
     branches: [main]
