@@ -302,7 +302,11 @@ def validate_description_uniqueness(records: list[dict]) -> tuple[list[str], lis
     return errors, warnings
 
 
-def validate_sitemap(html_files: set[str]) -> list[str]:
+def missing_sitemap_pages(indexable_files: set[str], sitemap_files: set[str]) -> list[str]:
+    return sorted(indexable_files - sitemap_files)
+
+
+def validate_sitemap(html_files: set[str], indexable_files: set[str] | None = None) -> list[str]:
     errors: list[str] = []
     try:
         root = ET.parse(ROOT / "sitemap.xml").getroot()
@@ -314,6 +318,7 @@ def validate_sitemap(html_files: set[str]) -> list[str]:
         errors.append("sitemap.xml: no <url> entries found")
 
     seen: set[str] = set()
+    mapped_pages: set[str] = set()
     for entry in entries:
         loc_node = entry.find("sm:loc", SITEMAP_NS)
         if loc_node is None or not (loc_node.text or "").strip():
@@ -331,6 +336,8 @@ def validate_sitemap(html_files: set[str]) -> list[str]:
             errors.append(f"sitemap.xml: URL has no matching local file: {loc}")
         elif target.relative_to(ROOT).as_posix() not in html_files:
             errors.append(f"sitemap.xml: URL does not point to an HTML page: {loc}")
+        else:
+            mapped_pages.add(target.relative_to(ROOT).as_posix())
 
         if loc.endswith(("/404.html", "/offline.html", "/search.html")):
             errors.append(f"sitemap.xml: non-indexable utility page must not be listed: {loc}")
@@ -341,6 +348,10 @@ def validate_sitemap(html_files: set[str]) -> list[str]:
                 date.fromisoformat((lastmod.text or "").strip())
             except ValueError:
                 errors.append(f"sitemap.xml: invalid lastmod date for {loc}")
+
+    if indexable_files is not None:
+        for missing in missing_sitemap_pages(indexable_files, mapped_pages):
+            errors.append(f"sitemap.xml: indexable page is missing from sitemap: {missing}")
 
     return errors
 
@@ -366,7 +377,8 @@ def main() -> int:
     duplicate_errors, duplicate_warnings = validate_description_uniqueness(records)
     errors.extend(duplicate_errors)
     warnings.extend(duplicate_warnings)
-    errors.extend(validate_sitemap(html_files))
+    indexable_files = {record["path"] for record in records if record["indexable"]}
+    errors.extend(validate_sitemap(html_files, indexable_files))
 
     robots_path = ROOT / "robots.txt"
     if not robots_path.is_file():

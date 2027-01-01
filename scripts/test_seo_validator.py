@@ -76,5 +76,22 @@ class UniquenessTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
 
+
+class SitemapCoverageTests(unittest.TestCase):
+    def test_detects_indexable_pages_missing_from_sitemap(self):
+        missing = SEO.missing_sitemap_pages(
+            {"index.html", "tools/countdown.html"},
+            {"index.html"},
+        )
+        self.assertEqual(missing, ["tools/countdown.html"])
+
+    def test_accepts_complete_sitemap_coverage(self):
+        missing = SEO.missing_sitemap_pages(
+            {"index.html", "tools/countdown.html"},
+            {"index.html", "tools/countdown.html"},
+        )
+        self.assertEqual(missing, [])
+
+
 if __name__ == "__main__":
     unittest.main()
