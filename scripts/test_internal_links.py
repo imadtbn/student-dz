@@ -33,6 +33,16 @@ class LocalTargetTests(unittest.TestCase):
             "tools/countdown.html",
         )
 
+
+    def test_resolves_site_absolute_url_from_nested_page(self):
+        self.assertEqual(
+            LINKS.local_target(
+                "tools/countdown.html",
+                "https://imadtbn.github.io/student-dz/tools/countdown.html",
+            ),
+            "tools/countdown.html",
+        )
+
     def test_ignores_external_url(self):
         self.assertIsNone(LINKS.local_target("index.html", "https://example.com/page"))
 
