@@ -20,6 +20,8 @@ on:
       - 'robots.txt'
       - 'scripts/validate-seo.py'
       - 'scripts/test_seo_validator.py'
+      - 'scripts/validate-internal-links.py'
+      - 'scripts/test_internal_links.py'
       - '.github/workflows/seo-quality.yml'
   workflow_dispatch:
 
@@ -45,7 +47,7 @@ jobs:
           python-version: '3.12'
 
       - name: Check validator syntax
-        run: python -m py_compile scripts/validate-seo.py scripts/test_seo_validator.py
+        run: python -m py_compile scripts/validate-seo.py scripts/test_seo_validator.py scripts/validate-internal-links.py scripts/test_internal_links.py
 
       - name: Run SEO validator unit tests
         run: python -m unittest discover -s scripts -p 'test_seo_validator.py' -v
