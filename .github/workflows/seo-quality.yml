@@ -8,6 +8,7 @@ on:
       - 'sitemap.xml'
       - 'robots.txt'
       - 'scripts/validate-seo.py'
+      - 'scripts/test_seo_validator.py'
       - '.github/workflows/seo-quality.yml'
   push:
     branches: [main]
@@ -16,6 +17,7 @@ on:
       - 'sitemap.xml'
       - 'robots.txt'
       - 'scripts/validate-seo.py'
+      - 'scripts/test_seo_validator.py'
       - '.github/workflows/seo-quality.yml'
   workflow_dispatch:
 
@@ -28,9 +30,9 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate SEO metadata and sitemap
+    name: Validate SEO metadata and description quality
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -41,7 +43,18 @@ jobs:
           python-version: '3.12'
 
       - name: Check validator syntax
-        run: python -m py_compile scripts/validate-seo.py
+        run: python -m py_compile scripts/validate-seo.py scripts/test_seo_validator.py
 
-      - name: Validate page metadata, sitemap and robots
-        run: python scripts/validate-seo.py
+      - name: Run SEO validator unit tests
+        run: python -m unittest discover -s scripts -p 'test_seo_validator.py' -v
+
+      - name: Validate page descriptions, metadata, sitemap and robots
+        run: python scripts/validate-seo.py --report reports/seo-quality-report.json
+
+      - name: Upload SEO quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: student-dz-seo-quality-report
+          path: reports/seo-quality-report.json
+          if-no-files-found: warn
