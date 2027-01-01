@@ -39,12 +39,16 @@ def local_target(current_file: str, reference: str) -> str | None:
     parsed = urlparse(value)
     if parsed.scheme.lower() in {"mailto", "tel", "javascript", "data", "blob", "sms"}:
         return None
+
+    site_absolute = False
     if parsed.netloc:
         if parsed.netloc.lower() != SITE_HOST or not parsed.path.startswith(BASE_PATH):
             return None
         path = unquote(parsed.path[len(BASE_PATH):])
+        site_absolute = True
     elif parsed.path.startswith(BASE_PATH):
         path = unquote(parsed.path[len(BASE_PATH):])
+        site_absolute = True
     elif parsed.path.startswith("/"):
         return None
     else:
@@ -54,6 +58,8 @@ def local_target(current_file: str, reference: str) -> str | None:
         return current_file
     if path.endswith("/"):
         path += "index.html"
+    if site_absolute:
+        return posixpath.normpath(path)
     return posixpath.normpath(posixpath.join(posixpath.dirname(current_file), path))
 
 
